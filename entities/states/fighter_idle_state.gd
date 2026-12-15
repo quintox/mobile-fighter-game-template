@@ -1,0 +1,22 @@
+class_name FighterIdleState
+extends State
+
+func enter(_msg: Dictionary = {}) -> void:
+	super.enter(_msg)
+	var fighter := actor as Fighter
+	if fighter:
+		fighter.velocity.x = 0.0
+		fighter.set_body_color(Color(0.25, 0.65, 0.95))
+
+func physics_update(delta: float) -> void:
+	super.physics_update(delta)
+	var fighter := actor as Fighter
+	if not fighter:
+		return
+
+	if fighter.try_consume_buffered_attack():
+		return
+
+	var axis := fighter.input_buffer.get_horizontal_axis()
+	if absf(axis) > 0.1:
+		transition_to(&"Walk")
