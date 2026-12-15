@@ -9,6 +9,7 @@ signal defeated(fighter: Fighter)
 
 @export var data: FighterData
 @export var player_prefix: String = "p1_"
+@export var is_ai_controlled: bool = false
 @export var facing_direction: int = 1 # 1 = right, -1 = left
 
 var current_health: int = 1000
@@ -29,7 +30,7 @@ func _ready() -> void:
 		data = _build_default_fighter_data()
 
 	current_health = data.max_health
-	input_buffer = InputBuffer.new(player_prefix)
+	input_buffer = InputBuffer.new(player_prefix, not is_ai_controlled)
 
 	_setup_visuals()
 	_setup_collision_boxes()

@@ -23,6 +23,7 @@ func _ready() -> void:
 
 	p2 = Fighter.new()
 	p2.name = "TrainingDummy"
+    p2.is_ai_controlled = true
 	p2.player_prefix = "p2_"
 	p2.position = Vector2(860.0, FLOOR_Y)
 	p2.facing_direction = -1

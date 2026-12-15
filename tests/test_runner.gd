@@ -1,21 +1,22 @@
 extends SceneTree
 
-## Headless CLI test runner for verifying MoveData, FighterData, and InputBuffer.
+## Headless CLI test runner for MoveData, FighterData, InputBuffer, and live Fighter combat.
 ## Run with: godot --headless -s res://tests/test_runner.gd
 
 var _failures: int = 0
 
 func _init() -> void:
-	print("=== Running Mobile Fighter Core Tests ===")
+	print("=== Running Mobile Fighter Core & Combat Tests ===")
 	_test_move_frame_calculations()
 	_test_fighter_move_resolution_and_autocombo()
 	_test_input_buffer_window_expiration()
+	await _test_fighter_combat_hit_and_hitstun()
 
 	if _failures > 0:
 		printerr("FAILED: %d assertion(s) failed." % _failures)
 		quit(1)
 	else:
-		print("PASS: All core combat schema & input buffer tests passed.")
+		print("PASS: All core combat schema, input buffer, and simulation tests passed.")
 		quit(0)
 
 func _assert_true(condition: bool, message: String) -> void:
@@ -72,10 +73,40 @@ func _test_input_buffer_window_expiration() -> void:
 	buf.update(10, 1)
 	buf.record_action(MoveData.ButtonType.KICK, MoveData.DirectionModifier.NEUTRAL, 10)
 
-	# Frame 16 is within the 8-frame window
 	buf.update(16, 1)
 	_assert_true(buf.peek_latest() != null, "Buffered Kick remains valid 6 frames later")
 
-	# Frame 20 exceeds the 8-frame window
 	buf.update(20, 1)
 	_assert_true(buf.peek_latest() == null, "Buffered Kick expires after 8-frame window")
+
+func _test_fighter_combat_hit_and_hitstun() -> void:
+	var p1 := Fighter.new()
+	p1.player_prefix = "p1_"
+	p1.position = Vector2(200.0, 300.0)
+	p1.facing_direction = 1
+
+	var p2 := Fighter.new()
+	p2.is_ai_controlled = true
+	p2.player_prefix = "p2_"
+	p2.position = Vector2(250.0, 300.0)
+	p2.facing_direction = -1
+
+	root.add_child(p1)
+	root.add_child(p2)
+	await physics_frame
+
+	var initial_hp := p2.current_health
+	p1.input_buffer.record_action(MoveData.ButtonType.PUNCH, MoveData.DirectionModifier.NEUTRAL)
+
+	# Step 8 physics frames so jab_1 passes startup (4 frames) and enters active hitbox frames
+	for i in range(8):
+		await physics_frame
+
+	_assert_true(p1.state_machine.current_state.name == &"Attack", "P1 transitioned into Attack state on buffered Punch")
+	_assert_true(p2.current_health < initial_hp, "P2 took damage (%d -> %d) when P1 hitbox overlapped Hurtbox" % [initial_hp, p2.current_health])
+	_assert_true(p2.state_machine.current_state.name == &"Hitstun", "P2 transitioned into Hitstun state after taking hit")
+	_assert_true(p1.current_super > 0, "P1 gained Super meter (%d) on successful hit" % p1.current_super)
+
+	p1.queue_free()
+	p2.queue_free()
+	await physics_frame
