@@ -56,13 +56,14 @@ func _physics_process(_delta: float) -> void:
 
 func _build_arena_geometry() -> void:
 	var bg := ColorRect.new()
-	bg.size = Vector2(1280.0, 720.0)
+	bg.position = Vector2(-1000.0, -400.0)
+	bg.size = Vector2(3280.0, 1520.0)
 	bg.color = Color(0.11, 0.13, 0.17)
 	add_child(bg)
 
 	var floor_visual := ColorRect.new()
-	floor_visual.position = Vector2(0.0, FLOOR_Y)
-	floor_visual.size = Vector2(1280.0, 180.0)
+	floor_visual.position = Vector2(-1000.0, FLOOR_Y)
+	floor_visual.size = Vector2(3280.0, 600.0)
 	floor_visual.color = Color(0.18, 0.21, 0.26)
 	add_child(floor_visual)
 

@@ -11,17 +11,19 @@ var _status_label: Label
 
 func _ready() -> void:
 	layer = 5
+	var w := get_viewport().get_visible_rect().size.x
+	var bar_width := clampf((w - 240.0) * 0.45, 360.0, 560.0)
 
-	_p1_hp_bar = _make_bar(Vector2(48.0, 28.0), Vector2(480.0, 28.0), Color(0.2, 0.8, 0.35))
-	_p1_super_bar = _make_bar(Vector2(48.0, 62.0), Vector2(320.0, 14.0), Color(0.25, 0.65, 1.0))
+	_p1_hp_bar = _make_bar(Vector2(48.0, 28.0), Vector2(bar_width, 28.0), Color(0.2, 0.8, 0.35))
+	_p1_super_bar = _make_bar(Vector2(48.0, 62.0), Vector2(bar_width * 0.66, 14.0), Color(0.25, 0.65, 1.0))
 
-	_p2_hp_bar = _make_bar(Vector2(752.0, 28.0), Vector2(480.0, 28.0), Color(0.2, 0.8, 0.35))
+	_p2_hp_bar = _make_bar(Vector2(w - 48.0 - bar_width, 28.0), Vector2(bar_width, 28.0), Color(0.2, 0.8, 0.35))
 	_p2_hp_bar.fill_mode = ProgressBar.FILL_END_TO_BEGIN
-	_p2_super_bar = _make_bar(Vector2(912.0, 62.0), Vector2(320.0, 14.0), Color(0.25, 0.65, 1.0))
+	_p2_super_bar = _make_bar(Vector2(w - 48.0 - (bar_width * 0.66), 62.0), Vector2(bar_width * 0.66, 14.0), Color(0.25, 0.65, 1.0))
 	_p2_super_bar.fill_mode = ProgressBar.FILL_END_TO_BEGIN
 
 	_status_label = Label.new()
-	_status_label.position = Vector2(440.0, 96.0)
+	_status_label.position = Vector2((w - 400.0) * 0.5, 96.0)
 	_status_label.size = Vector2(400.0, 32.0)
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status_label.text = "TRAINING ARENA — [WASD + J/K/L or Touch]"
