@@ -1,0 +1,81 @@
+extends SceneTree
+
+## Headless CLI test runner for verifying MoveData, FighterData, and InputBuffer.
+## Run with: godot --headless -s res://tests/test_runner.gd
+
+var _failures: int = 0
+
+func _init() -> void:
+	print("=== Running Mobile Fighter Core Tests ===")
+	_test_move_frame_calculations()
+	_test_fighter_move_resolution_and_autocombo()
+	_test_input_buffer_window_expiration()
+
+	if _failures > 0:
+		printerr("FAILED: %d assertion(s) failed." % _failures)
+		quit(1)
+	else:
+		print("PASS: All core combat schema & input buffer tests passed.")
+		quit(0)
+
+func _assert_true(condition: bool, message: String) -> void:
+	if not condition:
+		printerr("  [FAIL] " + message)
+		_failures += 1
+	else:
+		print("  [OK]   " + message)
+
+func _test_move_frame_calculations() -> void:
+	var jab := MoveData.new()
+	jab.move_id = &"jab"
+	jab.startup_frames = 4
+	jab.active_frames = 3
+	jab.recovery_frames = 8
+
+	_assert_true(jab.get_total_frames() == 15, "Total frames equals startup + active + recovery (15)")
+	_assert_true(not jab.is_active_on_frame(3), "Frame 3 is still in startup")
+	_assert_true(jab.is_active_on_frame(4), "Frame 4 is active")
+	_assert_true(jab.is_active_on_frame(6), "Frame 6 is active")
+	_assert_true(not jab.is_active_on_frame(7), "Frame 7 has entered recovery")
+
+func _test_fighter_move_resolution_and_autocombo() -> void:
+	var jab1 := MoveData.new()
+	jab1.move_id = &"jab_1"
+	jab1.button = MoveData.ButtonType.PUNCH
+	jab1.direction = MoveData.DirectionModifier.NEUTRAL
+	jab1.next_combo_move_id = &"jab_2"
+
+	var jab2 := MoveData.new()
+	jab2.move_id = &"jab_2"
+	jab2.button = MoveData.ButtonType.PUNCH
+	jab2.direction = MoveData.DirectionModifier.NEUTRAL
+
+	var dash_sp := MoveData.new()
+	dash_sp.move_id = &"forward_sp"
+	dash_sp.button = MoveData.ButtonType.SPECIAL
+	dash_sp.direction = MoveData.DirectionModifier.FORWARD
+
+	var fighter := FighterData.new()
+	fighter.moves = [jab1, jab2, dash_sp]
+
+	var first := fighter.find_move(MoveData.ButtonType.PUNCH, MoveData.DirectionModifier.NEUTRAL)
+	_assert_true(first != null and first.move_id == &"jab_1", "Neutral P resolves to jab_1")
+
+	var second := fighter.find_move(MoveData.ButtonType.PUNCH, MoveData.DirectionModifier.NEUTRAL, &"jab_1")
+	_assert_true(second != null and second.move_id == &"jab_2", "Follow-up P during jab_1 resolves auto-combo to jab_2")
+
+	var sp := fighter.find_move(MoveData.ButtonType.SPECIAL, MoveData.DirectionModifier.FORWARD)
+	_assert_true(sp != null and sp.move_id == &"forward_sp", "Forward + SP resolves to forward_sp")
+
+func _test_input_buffer_window_expiration() -> void:
+	var buf := InputBuffer.new("p1_")
+	buf.update(10, 1)
+	buf.record_action(MoveData.ButtonType.KICK, MoveData.DirectionModifier.NEUTRAL, 10)
+
+	# Frame 16 is within the 8-frame window
+	buf.update(16, 1)
+	_assert_true(buf.peek_latest() != null, "Buffered Kick remains valid 6 frames later")
+
+	# Frame 20 exceeds the 8-frame window
+	buf.update(20, 1)
+	_assert_true(buf.peek_latest() == null, "Buffered Kick expires after 8-frame window")

@@ -1,0 +1,50 @@
+class_name FighterData
+extends Resource
+
+## Data-driven profile defining a playable fighter's stats and move list.
+
+@export var fighter_id: StringName = &"dummy_striker"
+@export var display_name: String = "Dummy Striker"
+
+@export_group("Base Stats")
+@export var max_health: int = 1000
+@export var max_super: int = 100
+@export var walk_forward_speed: float = 240.0
+@export var walk_backward_speed: float = 190.0
+@export var jump_velocity: float = -620.0
+@export var gravity: float = 1800.0
+
+@export_group("Hurtbox Dimensions")
+@export var standing_hurtbox_size: Vector2 = Vector2(48.0, 110.0)
+@export var crouching_hurtbox_size: Vector2 = Vector2(48.0, 70.0)
+
+@export_group("Move List")
+@export var moves: Array[MoveData] = []
+
+func find_move(button: MoveData.ButtonType, direction: MoveData.DirectionModifier, current_move_id: StringName = &"") -> MoveData:
+	# 1. Check for an active target auto-combo follow-up first (e.g., P -> P -> P)
+	if current_move_id != &"":
+		for move in moves:
+			if move.move_id == current_move_id and move.next_combo_move_id != &"":
+				var next_move := get_move_by_id(move.next_combo_move_id)
+				if next_move and next_move.button == button:
+					return next_move
+
+	# 2. Match exact button + directional modifier (e.g., Forward + SP)
+	for move in moves:
+		if move.button == button and move.direction == direction:
+			return move
+
+	# 3. Fallback to Neutral button version if directional variant doesn't exist
+	if direction != MoveData.DirectionModifier.NEUTRAL:
+		for move in moves:
+			if move.button == button and move.direction == MoveData.DirectionModifier.NEUTRAL:
+				return move
+
+	return null
+
+func get_move_by_id(id: StringName) -> MoveData:
+	for move in moves:
+		if move.move_id == id:
+			return move
+	return null
