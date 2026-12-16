@@ -38,26 +38,15 @@ mobile-fighter-game-template/
 
 ## Roadmap
 
-### Phase 1: Core Engine Foundation (In Progress)
-- [x] Project structure and architecture specification
-- [x] Fixed-timestep 60 FPS simulation loop
-- [x] Fighter Finite State Machine core states (`Idle`, `Walk`, `Attack`, `Hitstun`)
-- [ ] Additional fighter states (`Jump`, `Blockstun`, `Knockdown`)
-- [x] Frame-based Hitbox / Hurtbox collision system with debug visualizer
-- [ ] Data-driven fighter schema and reference `dummy_striker` character
+The roadmap is tracked on the [GitHub Project board](https://github.com/users/quintox/projects/1). Each phase is a milestone:
 
-### Phase 2: 3-Button Mobile Controls & Combat Depth
-- [x] Input buffer queue (8-frame leniency window)
-- [ ] 3-button move resolver (`P`, `K`, `SP` + directional modifiers + target combos)
-- [x] Hitstop and super meter generation
-- [ ] Pushback and corner clamping
-- [x] Responsive on-screen touch controls
-- [ ] Customizable touch button layout
+| Phase | Scope |
+|---|---|
+| [Phase 1: Core Engine Foundation](https://github.com/quintox/mobile-fighter-game-template/milestone/1) | Fixed-timestep loop, fighter FSM, hitbox/hurtbox collision, data-driven fighter schema |
+| [Phase 2: 3-Button Mobile Controls & Combat Depth](https://github.com/quintox/mobile-fighter-game-template/milestone/2) | Input buffer, 3-button move resolver, hitstop/pushback/super meter, touch controls |
+| [Phase 3: AI & Match Flow](https://github.com/quintox/mobile-fighter-game-template/milestone/3) | AI opponent, match lifecycle, automated test coverage |
 
-### Phase 3: AI & Match Flow
-- [ ] State-based AI opponent with configurable aggression and reaction delay
-- [ ] Complete match lifecycle (round timer, KO detection, round transitions)
-- [ ] Automated test suite covering state transitions and combo windows
+To report a bug or propose a feature, [open an issue](https://github.com/quintox/mobile-fighter-game-template/issues/new/choose) with the matching form.
 
 ---
 

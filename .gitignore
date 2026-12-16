@@ -33,3 +33,7 @@ Thumbs.db
 # Local Android builds & presets
 build/
 export_presets.cfg
+
+# direnv
+.envrc
+
