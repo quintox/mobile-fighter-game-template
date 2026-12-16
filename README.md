@@ -1,6 +1,6 @@
 # Mobile Fighter Game Template
 
-[![Godot Headless CI](https://github.com/quintox/mobile-fighter-game-template/actions/workflows/ci.yml/badge.svg)](https://github.com<YOUR_USERNAME>/mobile-fighter-game-template/actions/workflows/ci.yml)
+[![Godot Headless CI](https://github.com/quintox/mobile-fighter-game-template/actions/workflows/ci.yml/badge.svg)](https://github.com/quintox/mobile-fighter-game-template/actions/workflows/ci.yml)
 
 A lightweight, data-driven 2D fighting game engine template built for **Android and iOS**, featuring a simplified 3-button control scheme (**Punch**, **Kick**, **Special**) inspired by classic mobile arcade fighters.
 
@@ -23,10 +23,12 @@ mobile-fighter-game-template/
 ├── core/                  # Deterministic combat simulation, frame clock, and state machines
 │   ├── combat/            # Hitbox/hurtbox collision solver, damage, hitstop, and knockback
 │   ├── input/             # 3-button input buffer, directional parser, and combo chains
-│   └── ai/                # Single-player AI decision engine and difficulty profiles
+│   ├── state_machine/     # Generic finite state machine and base state
+│   └── ai/                # (Planned) Single-player AI decision engine and difficulty profiles
 ├── entities/              # Base Fighter controller and data-driven resource loader
+│   └── states/            # Fighter states (Idle, Walk, Attack, Hitstun)
 ├── fighters/              # Self-contained fighter definitions (configs, frame data, assets)
-│   └── dummy_striker/     # Built-in reference fighter for testing and benchmarking
+│   └── dummy_striker/     # (Planned) Reference fighter; its moves are built in code for now
 ├── ui/                    # Mobile touch controls, HUD (health/super meters), and debug overlays
 ├── scenes/                # Training arena, match loop, and character select templates
 └── tests/                 # Automated unit tests for input buffering, frame data, and state transitions
@@ -38,16 +40,19 @@ mobile-fighter-game-template/
 
 ### Phase 1: Core Engine Foundation (In Progress)
 - [x] Project structure and architecture specification
-- [ ] Fixed-timestep 60 FPS simulation loop
-- [ ] Fighter Finite State Machine (`Idle`, `Walk`, `Jump`, `Attack`, `Hitstun`, `Blockstun`, `Knockdown`)
-- [ ] Frame-based Hitbox / Hurtbox collision system with debug visualizer
+- [x] Fixed-timestep 60 FPS simulation loop
+- [x] Fighter Finite State Machine core states (`Idle`, `Walk`, `Attack`, `Hitstun`)
+- [ ] Additional fighter states (`Jump`, `Blockstun`, `Knockdown`)
+- [x] Frame-based Hitbox / Hurtbox collision system with debug visualizer
 - [ ] Data-driven fighter schema and reference `dummy_striker` character
 
 ### Phase 2: 3-Button Mobile Controls & Combat Depth
-- [ ] Input buffer queue (8-frame leniency window)
+- [x] Input buffer queue (8-frame leniency window)
 - [ ] 3-button move resolver (`P`, `K`, `SP` + directional modifiers + target combos)
-- [ ] Hitstop, pushback, corner clamping, and super meter generation
-- [ ] Responsive on-screen touch controls with customizable button layout
+- [x] Hitstop and super meter generation
+- [ ] Pushback and corner clamping
+- [x] Responsive on-screen touch controls
+- [ ] Customizable touch button layout
 
 ### Phase 3: AI & Match Flow
 - [ ] State-based AI opponent with configurable aggression and reaction delay
@@ -58,7 +63,17 @@ mobile-fighter-game-template/
 
 ## Getting Started
 
-*Setup and build instructions will be added once the initial core combat loop and reference fighter scene are committed.*
+### Requirements
+* [Godot 4.8](https://godotengine.org/download)
+
+### Run the training arena
+Open the project in Godot and run it. The main scene is `scenes/training_stage.tscn`.
+
+### Run the tests headless
+```bash
+godot --headless --import
+godot --headless -s res://tests/test_runner.gd
+```
 
 ## License
 
