@@ -1,0 +1,70 @@
+name: Bug report
+description: Report a defect in the engine, a fighter, or the UI.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What is wrong?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open scenes/training_stage.tscn
+        2. Press P, P, K
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Combat (hitbox, hurtbox, damage, hitstop)
+        - Input (buffer, move resolver)
+        - State machine
+        - AI
+        - UI (touch controls, HUD)
+        - Tests / CI
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      multiple: true
+      options:
+        - Godot editor
+        - Headless (CI / test runner)
+        - Android
+        - iOS
+    validations:
+      required: true
+  - type: input
+    id: godot_version
+    attributes:
+      label: Godot version
+      placeholder: "4.8"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or test output
+      render: shell

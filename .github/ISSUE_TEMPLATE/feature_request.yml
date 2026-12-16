@@ -1,0 +1,42 @@
+name: Feature request
+description: Propose a planned feature or a roadmap item.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What does the feature do?
+    validations:
+      required: true
+  - type: dropdown
+    id: phase
+    attributes:
+      label: Roadmap phase
+      options:
+        - "Phase 1: Core Engine Foundation"
+        - "Phase 2: 3-Button Mobile Controls & Combat Depth"
+        - "Phase 3: AI & Match Flow"
+        - Not on the roadmap
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation
+      description: Why is this feature necessary?
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed implementation
+      description: Files, data schema changes, or frame data involved.
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      placeholder: |
+        - [ ] Behavior works in the training arena
+        - [ ] Test added to tests/test_runner.gd
+    validations:
+      required: true
