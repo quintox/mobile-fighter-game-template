@@ -12,6 +12,7 @@ func _init() -> void:
 	_test_input_buffer_window_expiration()
 	await _test_fighter_combat_hit_and_hitstun()
 	await _test_fighters_stop_with_bodies_touching()
+	await _test_defeated_fighter_stays_knocked_out()
 
 	if _failures > 0:
 		printerr("FAILED: %d assertion(s) failed." % _failures)
@@ -151,4 +152,53 @@ func _test_fighters_stop_with_bodies_touching() -> void:
 	p1.queue_free()
 	p2.queue_free()
 	floor_body.queue_free()
+	await physics_frame
+
+func _test_defeated_fighter_stays_knocked_out() -> void:
+	var p1 := Fighter.new()
+	p1.is_ai_controlled = true
+	p1.position = Vector2(200.0, 300.0)
+	p1.facing_direction = 1
+
+	var p2 := Fighter.new()
+	p2.is_ai_controlled = true
+	p2.player_prefix = "p2_"
+	p2.position = Vector2(250.0, 300.0)
+	p2.facing_direction = -1
+
+	root.add_child(p1)
+	root.add_child(p2)
+	await physics_frame
+
+	var ko_events: Array[int] = [0]
+	p2.defeated.connect(func(_f: Fighter) -> void: ko_events[0] += 1)
+
+	# One jab_1 (40 damage) is lethal
+	p2.current_health = 40
+	p1.input_buffer.record_action(MoveData.ButtonType.PUNCH, MoveData.DirectionModifier.NEUTRAL)
+	for i in range(8):
+		await physics_frame
+
+	_assert_true(p2.current_health == 0, "P2 reached 0 HP from the lethal jab")
+	_assert_true(p2.state_machine.current_state.name == &"KO", "P2 entered KO state at 0 HP (state %s)" % p2.state_machine.current_state.name)
+	_assert_true(ko_events[0] == 1, "defeated emitted once on K.O.")
+
+	# Extra hits after the K.O. are ignored
+	var jab := p1.data.get_move_by_id(&"jab_1")
+	for i in range(3):
+		p2.hurtbox.receive_hit(p1.hitbox, jab, p1)
+	_assert_true(ko_events[0] == 1, "Extra hits after K.O. do not emit defeated again (emits %d)" % ko_events[0])
+	_assert_true(p2.current_health == 0, "Extra hits after K.O. do not change HP")
+	_assert_true(not p2.hurtbox.monitorable, "P2 hurtbox is disabled after K.O.")
+
+	# Input after the K.O. is ignored
+	for i in range(40):
+		await physics_frame
+	p2.input_buffer.record_action(MoveData.ButtonType.PUNCH, MoveData.DirectionModifier.NEUTRAL)
+	for i in range(4):
+		await physics_frame
+	_assert_true(p2.state_machine.current_state.name == &"KO", "P2 stays in KO and ignores input 40+ frames later (state %s)" % p2.state_machine.current_state.name)
+
+	p1.queue_free()
+	p2.queue_free()
 	await physics_frame
