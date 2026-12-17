@@ -11,6 +11,7 @@ func _init() -> void:
 	_test_fighter_move_resolution_and_autocombo()
 	_test_input_buffer_window_expiration()
 	await _test_fighter_combat_hit_and_hitstun()
+	await _test_fighters_stop_with_bodies_touching()
 
 	if _failures > 0:
 		printerr("FAILED: %d assertion(s) failed." % _failures)
@@ -109,4 +110,45 @@ func _test_fighter_combat_hit_and_hitstun() -> void:
 
 	p1.queue_free()
 	p2.queue_free()
+	await physics_frame
+
+func _test_fighters_stop_with_bodies_touching() -> void:
+	var floor_body := StaticBody2D.new()
+	floor_body.position = Vector2(400.0, 325.0)
+	var floor_shape := CollisionShape2D.new()
+	var floor_rect := RectangleShape2D.new()
+	floor_rect.size = Vector2(1000.0, 50.0)
+	floor_shape.shape = floor_rect
+	floor_body.add_child(floor_shape)
+	root.add_child(floor_body)
+
+	var p1 := Fighter.new()
+	p1.is_ai_controlled = true
+	p1.position = Vector2(200.0, 300.0)
+	p1.facing_direction = 1
+
+	var p2 := Fighter.new()
+	p2.is_ai_controlled = true
+	p2.player_prefix = "p2_"
+	p2.position = Vector2(300.0, 300.0)
+	p2.facing_direction = -1
+
+	root.add_child(p1)
+	root.add_child(p2)
+	await physics_frame
+
+	# Walk P1 forward into the standing P2 for 1 second
+	p1.input_buffer.virtual_axis = Vector2(1.0, 0.0)
+	for i in range(60):
+		await physics_frame
+
+	var body_width := p1.data.standing_hurtbox_size.x
+	var distance := absf(p2.global_position.x - p1.global_position.x)
+	_assert_true(p1.state_machine.current_state.name == &"Walk", "P1 is walking into P2")
+	_assert_true(distance >= body_width - 0.5, "Fighters stop with bodies touching, not overlapping (distance %.1f, body width %.1f)" % [distance, body_width])
+	_assert_true(distance <= body_width + 1.0, "Fighters reached contact (distance %.1f)" % distance)
+
+	p1.queue_free()
+	p2.queue_free()
+	floor_body.queue_free()
 	await physics_frame
