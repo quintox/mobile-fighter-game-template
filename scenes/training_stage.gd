@@ -10,6 +10,7 @@ const RIGHT_WALL_X: float = 1200.0
 var p1: Fighter
 var p2: Fighter
 var hud: MatchHUD
+var _round_over: bool = false
 
 func _ready() -> void:
 	_build_arena_geometry()
@@ -77,6 +78,10 @@ func _build_arena_geometry() -> void:
 	add_child(floor_body)
 
 func _on_fighter_defeated(loser: Fighter) -> void:
+	if _round_over:
+		return
+	_round_over = true
+
 	var winner_name := "Player 1" if loser == p2 else "Training Dummy"
 	hud.set_status("K.O.! %s Wins — Resetting..." % winner_name)
 	await get_tree().create_timer(1.5).timeout

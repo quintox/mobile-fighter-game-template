@@ -135,11 +135,14 @@ func _setup_state_machine() -> void:
 	attack.name = &"Attack"
 	var hitstun := FighterHitstunState.new()
 	hitstun.name = &"Hitstun"
+	var ko := FighterKOState.new()
+	ko.name = &"KO"
 
 	state_machine.add_child(idle)
 	state_machine.add_child(walk)
 	state_machine.add_child(attack)
 	state_machine.add_child(hitstun)
+	state_machine.add_child(ko)
 	state_machine.initial_state = idle
 	add_child(state_machine)
 
@@ -151,20 +154,29 @@ func _on_hit_landed(_target: Node, move: MoveData) -> void:
 	if state_machine.current_state is FighterAttackState:
 		(state_machine.current_state as FighterAttackState).has_connected = true
 
+func is_defeated() -> bool:
+	return state_machine.current_state is FighterKOState
+
 func _on_hit_received(_hitbox: Hitbox, move: MoveData, attacker: Node) -> void:
+	if is_defeated():
+		return
+
 	hitstop_remaining = move.hitstop_frames
 	current_health = maxi(current_health - move.damage, 0)
 	health_changed.emit(current_health, data.max_health)
 
 	var push_dir := 1 if (attacker and attacker.global_position.x < global_position.x) else -1
 	var knockback := Vector2(move.knockback_velocity.x * push_dir, move.knockback_velocity.y)
+
+	if current_health <= 0:
+		state_machine.transition_to(&"KO", { "knockback": knockback })
+		defeated.emit(self)
+		return
+
 	state_machine.transition_to(&"Hitstun", {
 		"stun_frames": move.hitstun_frames,
 		"knockback": knockback
 	})
-
-	if current_health <= 0:
-		defeated.emit(self)
 
 func _build_default_fighter_data() -> FighterData:
 	var fallback := FighterData.new()
