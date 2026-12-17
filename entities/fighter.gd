@@ -101,9 +101,10 @@ func _setup_visuals() -> void:
 	_facing_indicator.color = Color.WHITE
 	add_child(_facing_indicator)
 
+	# Pushbox matches the body width so fighters stop with bodies touching
 	var pushbox := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
-	rect.size = Vector2(40.0, data.standing_hurtbox_size.y)
+	rect.size = data.standing_hurtbox_size
 	pushbox.shape = rect
 	pushbox.position = Vector2(0.0, -data.standing_hurtbox_size.y * 0.5)
 	add_child(pushbox)
