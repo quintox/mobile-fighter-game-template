@@ -22,7 +22,7 @@ func physics_update(delta: float) -> void:
 	if not fighter:
 		return
 
-	fighter.velocity.x = move_toward(fighter.velocity.x, 0.0, 25.0)
+	fighter.velocity.x = move_toward(fighter.velocity.x, 0.0, Fighter.PUSHBACK_DECEL)
 	# Air reset: a fighter hit in the air stays in hitstun until it lands on its feet
 	if elapsed_frames >= stun_duration and fighter.is_on_floor():
 		fighter.return_to_neutral()

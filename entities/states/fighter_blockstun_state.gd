@@ -24,7 +24,7 @@ func physics_update(delta: float) -> void:
 	if not fighter:
 		return
 
-	fighter.velocity.x = move_toward(fighter.velocity.x, 0.0, 25.0)
+	fighter.velocity.x = move_toward(fighter.velocity.x, 0.0, Fighter.PUSHBACK_DECEL)
 	fighter.set_crouching(fighter.input_buffer.is_holding_down())
 	if elapsed_frames >= stun_duration:
 		fighter.return_to_neutral()

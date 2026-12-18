@@ -4,8 +4,9 @@ extends Node2D
 ## Playable 1v1 training arena with auto-facing, stage boundaries, HUD, and touch controls.
 
 const FLOOR_Y: float = 540.0
-const LEFT_WALL_X: float = 80.0
-const RIGHT_WALL_X: float = 1200.0
+## Inner wall edges. A fighter's center stops half a body width (24 px) inside them.
+const LEFT_WALL_X: float = 56.0
+const RIGHT_WALL_X: float = 1224.0
 
 var p1: Fighter
 var p2: Fighter
@@ -53,10 +54,6 @@ func _physics_process(_delta: float) -> void:
 	if p2.state_machine.current_state and p2.state_machine.current_state.name in [&"Idle", &"Walk"]:
 		p2.set_facing(1 if p1.global_position.x >= p2.global_position.x else -1)
 
-	# Clamp both fighters within stage walls
-	p1.global_position.x = clampf(p1.global_position.x, LEFT_WALL_X, RIGHT_WALL_X)
-	p2.global_position.x = clampf(p2.global_position.x, LEFT_WALL_X, RIGHT_WALL_X)
-
 
 func _build_arena_geometry() -> void:
 	var bg := ColorRect.new()
@@ -79,6 +76,9 @@ func _build_arena_geometry() -> void:
 	floor_shape.shape = rect
 	floor_body.add_child(floor_shape)
 	add_child(floor_body)
+
+	add_child(StageWall.create(LEFT_WALL_X, -1))
+	add_child(StageWall.create(RIGHT_WALL_X, 1))
 
 
 func _on_fighter_defeated(loser: Fighter) -> void:

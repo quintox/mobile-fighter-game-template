@@ -21,4 +21,4 @@ func physics_update(delta: float) -> void:
 	super.physics_update(delta)
 	var fighter := actor as Fighter
 	if fighter:
-		fighter.velocity.x = move_toward(fighter.velocity.x, 0.0, 25.0)
+		fighter.velocity.x = move_toward(fighter.velocity.x, 0.0, Fighter.PUSHBACK_DECEL)
