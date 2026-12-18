@@ -50,6 +50,12 @@ extends Resource
 @export var standing_hurtbox_size: Vector2 = Vector2(48.0, 110.0)
 @export var crouching_hurtbox_size: Vector2 = Vector2(48.0, 70.0)
 
+@export_group("Pushbox")
+## Keeps fighters apart sideways. Lower than the body, so a jump can pass over it.
+@export var pushbox_size: Vector2 = Vector2(48.0, 80.0)
+## In the air the pushbox is raised by this much (tucked legs).
+@export var air_pushbox_lift: float = 40.0
+
 @export_group("Move List")
 @export var moves: Array[MoveData] = []
 
