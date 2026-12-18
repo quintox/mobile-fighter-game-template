@@ -7,6 +7,10 @@ signal health_changed(current_hp: int, max_hp: int)
 signal super_changed(current_super: int, max_super: int)
 signal defeated(fighter: Fighter)
 
+## Collision layer for fighter bodies: they collide with the world (layer 1), not each other.
+const FIGHTER_LAYER: int = 4
+const GROUP: StringName = &"fighters"
+
 ## Deceleration per frame for knockback, blockstun and wall pushback.
 const PUSHBACK_DECEL: float = 25.0
 
@@ -32,6 +36,8 @@ var _body_visual: ColorRect
 var _facing_indicator: ColorRect
 ## Attacker of the last hit, until its pushback has reached a wall or the stun ends.
 var _pushback_attacker: Fighter
+## Side (-1 or 1) this fighter was on relative to each other fighter, by instance id.
+var _pushbox_sides: Dictionary = {}
 
 
 func _ready() -> void:
@@ -39,6 +45,10 @@ func _ready() -> void:
 		data = _build_default_fighter_data()
 
 	current_health = data.max_health
+	add_to_group(GROUP)
+	# Fighters do not collide as bodies; the pushbox keeps them apart sideways
+	collision_layer = FIGHTER_LAYER
+	collision_mask = 1
 	input_buffer = InputBuffer.new(player_prefix, not is_ai_controlled)
 
 	_setup_visuals()
@@ -48,6 +58,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	frame_count += 1
+	_face_opponent()
 	input_buffer.update(frame_count, facing_direction)
 
 	# Pause simulation ticks during impact hitstop frames
@@ -65,12 +76,48 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_transfer_pushback_at_wall(pushed_x)
 	_apply_wall_pushback(delta)
+	_resolve_pushboxes()
 
 
 func set_facing(dir: int) -> void:
 	facing_direction = 1 if dir >= 0 else -1
 	if _facing_indicator:
 		_facing_indicator.position.x = 12.0 if facing_direction == 1 else -24.0
+
+
+## Idle and Walk always turn to face the opponent; a jump turns once it has crossed
+## over, but not after an air attack.
+func can_turn_around() -> bool:
+	var state := state_machine.current_state
+	if state is FighterJumpState:
+		return not (state as FighterJumpState).has_attacked
+	return state.name in [&"Idle", &"Walk"]
+
+
+func _face_opponent() -> void:
+	if not can_turn_around():
+		return
+	var opponent := _nearest_opponent()
+	if opponent == null:
+		return
+	# Use the side the pushbox accepted, so a blocked cross-over does not turn the fighter
+	var side: int = _pushbox_sides.get(opponent.get_instance_id(), 0)
+	if side == 0:
+		side = int(signf(global_position.x - opponent.global_position.x))
+	if side != 0:
+		set_facing(-side)
+
+
+func _nearest_opponent() -> Fighter:
+	var nearest: Fighter
+	for node in get_tree().get_nodes_in_group(GROUP):
+		var other := node as Fighter
+		if other == null or other == self:
+			continue
+		var distance := absf(other.global_position.x - global_position.x)
+		if nearest == null or distance < absf(nearest.global_position.x - global_position.x):
+			nearest = other
+	return nearest
 
 
 func set_crouching(value: bool) -> void:
@@ -169,7 +216,7 @@ func _setup_visuals() -> void:
 	_facing_indicator.color = Color.WHITE
 	add_child(_facing_indicator)
 
-	# Pushbox matches the body width so fighters stop with bodies touching
+	# World collision (floor and walls). Fighters are kept apart by get_pushbox_rect()
 	var pushbox := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
 	rect.size = data.standing_hurtbox_size
@@ -262,6 +309,65 @@ func can_block(move: MoveData) -> bool:
 	if crouching:
 		return move.hit_level != MoveData.HitLevel.HIGH
 	return move.hit_level != MoveData.HitLevel.LOW
+
+
+## Pushbox in global space. Raised in the air, so a high enough jump passes over the opponent.
+func get_pushbox_rect() -> Rect2:
+	var size := data.pushbox_size
+	var lift := 0.0 if is_on_floor() else data.air_pushbox_lift
+	return Rect2(
+		global_position.x - size.x * 0.5, global_position.y - lift - size.y, size.x, size.y
+	)
+
+
+## Pushes overlapping pushboxes apart sideways. A jump can swap sides only if both
+## fighters fit in the new order: a cornered fighter keeps the corner when there is no room
+## behind it. This fighter moves first; if a wall stops it, the other fighter moves.
+func _resolve_pushboxes() -> void:
+	for node in get_tree().get_nodes_in_group(GROUP):
+		var other := node as Fighter
+		if other == null or other == self:
+			continue
+		var key := other.get_instance_id()
+		var dx := global_position.x - other.global_position.x
+		var side_prev: int = _pushbox_sides.get(key, 0)
+		var side_now := int(signf(dx))
+		if side_now == 0:
+			side_now = side_prev if side_prev != 0 else -facing_direction
+		if side_prev == 0:
+			side_prev = side_now
+
+		# Passing over in the air counts only if both fit in the new order
+		var side := side_now
+		if side_now != side_prev and not _fits_in_order(other, side_now):
+			side = side_prev
+		if get_pushbox_rect().intersects(other.get_pushbox_rect()):
+			_separate(other, side)
+		_pushbox_sides[key] = side
+
+
+func _pushbox_gap(other: Fighter) -> float:
+	return (data.pushbox_size.x + other.data.pushbox_size.x) * 0.5
+
+
+## True if this fighter on `side` of the other fits without either passing a wall.
+func _fits_in_order(other: Fighter, side: int) -> bool:
+	var gap := _pushbox_gap(other)
+	var mine := Vector2(other.global_position.x + side * gap - global_position.x, 0.0)
+	var theirs := Vector2(global_position.x - side * gap - other.global_position.x, 0.0)
+	return (
+		not test_move(global_transform, mine)
+		and not other.test_move(other.global_transform, theirs)
+	)
+
+
+## Puts this fighter on `side` of the other, touching. Walls stop it; the other takes the rest.
+func _separate(other: Fighter, side: int) -> void:
+	var gap := _pushbox_gap(other)
+	move_and_collide(Vector2(other.global_position.x + side * gap - global_position.x, 0.0))
+	var remaining := global_position.x - side * gap - other.global_position.x
+	if side * remaining < 0.0:
+		other.move_and_collide(Vector2(remaining, 0.0))
 
 
 ## A stunned defender pushed into a wall gives the pushback it has left to the attacker.

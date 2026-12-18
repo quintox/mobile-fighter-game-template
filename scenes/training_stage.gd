@@ -1,7 +1,8 @@
 class_name TrainingStage
 extends Node2D
 
-## Playable 1v1 training arena with auto-facing, stage boundaries, HUD, and touch controls.
+## Playable 1v1 training arena with stage walls, HUD, and touch controls.
+## Fighters turn to face each other on their own (Fighter.can_turn_around()).
 
 const FLOOR_Y: float = 540.0
 ## Inner wall edges. A fighter's center stops half a body width (24 px) inside them.
@@ -42,17 +43,6 @@ func _ready() -> void:
 
 	p1.defeated.connect(_on_fighter_defeated)
 	p2.defeated.connect(_on_fighter_defeated)
-
-
-func _physics_process(_delta: float) -> void:
-	if not p1 or not p2:
-		return
-
-	# Auto-face opponent while grounded and idle/walking
-	if p1.state_machine.current_state and p1.state_machine.current_state.name in [&"Idle", &"Walk"]:
-		p1.set_facing(1 if p2.global_position.x >= p1.global_position.x else -1)
-	if p2.state_machine.current_state and p2.state_machine.current_state.name in [&"Idle", &"Walk"]:
-		p2.set_facing(1 if p1.global_position.x >= p2.global_position.x else -1)
 
 
 func _build_arena_geometry() -> void:
