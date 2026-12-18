@@ -123,16 +123,6 @@ func test_landing_while_holding_down_crouches() -> void:
 	assert_eq(state_of(p1), &"Crouch")
 
 
-func test_attack_buttons_do_nothing_in_the_air() -> void:
-	await advance_frames(2)
-	_hold(UP)
-	await advance_frames(p1.data.prejump_frames + 4)
-	press(p1, MoveData.ButtonType.PUNCH)
-	await advance_frames(4)
-
-	assert_eq(state_of(p1), &"Jump")
-
-
 func test_no_jump_without_floor() -> void:
 	var falling := spawn_fighter("p1_", Vector2(200.0, -500.0), 1)
 	falling.input_buffer.virtual_axis = UP

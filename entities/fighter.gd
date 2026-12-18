@@ -83,7 +83,11 @@ func wants_super_jump() -> bool:
 
 
 ## Goes back to Crouch if down is held, else Idle. Use it when an action ends.
+## In the air, the fighter falls (Jump) with its air attack used up.
 func return_to_neutral() -> void:
+	if not is_on_floor():
+		state_machine.transition_to(&"Jump", {"falling": true})
+		return
 	state_machine.transition_to(&"Crouch" if input_buffer.is_holding_down() else &"Idle")
 
 
@@ -92,13 +96,13 @@ func set_body_color(color: Color) -> void:
 		_body_visual.color = color
 
 
-func try_consume_buffered_attack(active_move: MoveData = null) -> bool:
+func try_consume_buffered_attack(active_move: MoveData = null, airborne: bool = false) -> bool:
 	var buffered := input_buffer.peek_latest()
 	if buffered == null:
 		return false
 
 	var chain_id := active_move.move_id if active_move else &""
-	var next_move := data.find_move(buffered.button, buffered.direction, chain_id)
+	var next_move := data.find_move(buffered.button, buffered.direction, chain_id, airborne)
 	if next_move == null:
 		return false
 
@@ -345,4 +349,49 @@ func _build_default_fighter_data() -> FighterData:
 	special.knockback_velocity = Vector2(360.0, -180.0)
 
 	fallback.moves = [jab1, jab2, kick, sweep, special]
+	fallback.moves.append_array(_build_default_air_moves())
 	return fallback
+
+
+func _build_default_air_moves() -> Array[MoveData]:
+	var air_punch := _air_move(&"air_punch", "Jumping Punch", MoveData.ButtonType.PUNCH)
+	air_punch.startup_frames = 4
+	air_punch.active_frames = 5
+	air_punch.recovery_frames = 8
+	air_punch.damage = 45
+	air_punch.hitbox_offset = Vector2(40.0, -30.0)
+	air_punch.hitbox_size = Vector2(48.0, 32.0)
+
+	var air_kick := _air_move(&"air_kick", "Jumping Kick", MoveData.ButtonType.KICK)
+	air_kick.startup_frames = 6
+	air_kick.active_frames = 6
+	air_kick.recovery_frames = 10
+	air_kick.damage = 70
+	air_kick.hitbox_offset = Vector2(44.0, 8.0)
+	air_kick.hitbox_size = Vector2(60.0, 48.0)
+	air_kick.knockback_velocity = Vector2(220.0, 0.0)
+
+	var air_special := _air_move(&"air_special", "Diving Special", MoveData.ButtonType.SPECIAL)
+	air_special.startup_frames = 7
+	air_special.active_frames = 6
+	air_special.recovery_frames = 14
+	air_special.hitstop_frames = 9
+	air_special.hitstun_frames = 18
+	air_special.damage = 100
+	air_special.hitbox_offset = Vector2(40.0, 12.0)
+	air_special.hitbox_size = Vector2(64.0, 56.0)
+	air_special.knockback_velocity = Vector2(300.0, -120.0)
+
+	return [air_punch, air_kick, air_special]
+
+
+## Air moves hit high and cannot chain or cancel: one attack per jump.
+func _air_move(id: StringName, display: String, button: MoveData.ButtonType) -> MoveData:
+	var move := MoveData.new()
+	move.move_id = id
+	move.display_name = display
+	move.button = button
+	move.is_air_move = true
+	move.hit_level = MoveData.HitLevel.HIGH
+	move.can_cancel_into_special = false
+	return move

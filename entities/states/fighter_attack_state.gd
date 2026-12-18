@@ -14,7 +14,9 @@ func enter(msg: Dictionary = {}) -> void:
 		transition_to(&"Idle")
 		return
 
-	fighter.velocity.x = 0.0
+	# Air attacks keep the jump arc
+	if not current_move.is_air_move:
+		fighter.velocity.x = 0.0
 	fighter.current_move_id = current_move.move_id
 	fighter.set_body_color(Color(0.95, 0.75, 0.2))
 
@@ -30,6 +32,12 @@ func physics_update(delta: float) -> void:
 	var fighter := actor as Fighter
 	if not fighter or not current_move:
 		transition_to(&"Idle")
+		return
+
+	# Landing ends an air attack
+	if current_move.is_air_move and elapsed_frames > 0 and fighter.is_on_floor():
+		fighter.velocity.x = 0.0
+		fighter.return_to_neutral()
 		return
 
 	# Toggle active hitbox frames

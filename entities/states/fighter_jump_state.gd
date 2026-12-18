@@ -3,10 +3,13 @@ extends State
 
 ## Pre-jump on the ground, then a fixed arc. A down tap just before up gives a super jump:
 ## same height, more horizontal distance. The direction is read at take-off.
+## One air attack per jump. With {"falling": true} the fighter is already airborne
+## and its air attack is used up (after an air attack ends in the air).
 
 var is_airborne: bool = false
 var is_super_jump: bool = false
 var jump_direction: int = 0
+var has_attacked: bool = false
 var _airborne_frames: int = 0
 
 
@@ -14,9 +17,17 @@ func enter(_msg: Dictionary = {}) -> void:
 	super.enter(_msg)
 	is_airborne = false
 	jump_direction = 0
+	has_attacked = false
 	_airborne_frames = 0
 	var fighter := actor as Fighter
 	if not fighter:
+		return
+
+	if _msg.get("falling", false):
+		is_airborne = true
+		has_attacked = true
+		# Already in the air: no take-off frame to skip
+		_airborne_frames = 1
 		return
 
 	# Decide now: the down tap must come right before up was pressed
@@ -42,6 +53,10 @@ func physics_update(delta: float) -> void:
 	if _airborne_frames > 1 and fighter.is_on_floor():
 		fighter.velocity.x = 0.0
 		fighter.return_to_neutral()
+		return
+
+	if _airborne_frames > 1 and not has_attacked:
+		has_attacked = fighter.try_consume_buffered_attack(null, true)
 
 
 func _take_off(fighter: Fighter) -> void:
