@@ -31,8 +31,10 @@ enum DirectionModifier { NEUTRAL, FORWARD, BACK, DOWN, UP }
 @export var next_combo_move_id: StringName = &""
 @export var can_cancel_into_special: bool = true
 
+
 func get_total_frames() -> int:
 	return startup_frames + active_frames + recovery_frames
+
 
 func is_active_on_frame(frame: int) -> bool:
 	return frame >= startup_frames and frame < (startup_frames + active_frames)

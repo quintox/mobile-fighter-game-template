@@ -10,7 +10,7 @@ signal defeated(fighter: Fighter)
 @export var data: FighterData
 @export var player_prefix: String = "p1_"
 @export var is_ai_controlled: bool = false
-@export var facing_direction: int = 1 # 1 = right, -1 = left
+@export var facing_direction: int = 1  # 1 = right, -1 = left
 
 var current_health: int = 1000
 var current_super: int = 0
@@ -25,6 +25,7 @@ var hitbox: Hitbox
 var _body_visual: ColorRect
 var _facing_indicator: ColorRect
 
+
 func _ready() -> void:
 	if data == null:
 		data = _build_default_fighter_data()
@@ -35,6 +36,7 @@ func _ready() -> void:
 	_setup_visuals()
 	_setup_collision_boxes()
 	_setup_state_machine()
+
 
 func _physics_process(delta: float) -> void:
 	frame_count += 1
@@ -53,14 +55,17 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 
+
 func set_facing(dir: int) -> void:
 	facing_direction = 1 if dir >= 0 else -1
 	if _facing_indicator:
 		_facing_indicator.position.x = 12.0 if facing_direction == 1 else -24.0
 
+
 func set_body_color(color: Color) -> void:
 	if _body_visual:
 		_body_visual.color = color
+
 
 func try_consume_buffered_attack(active_move: MoveData = null) -> bool:
 	var buffered := input_buffer.peek_latest()
@@ -74,8 +79,10 @@ func try_consume_buffered_attack(active_move: MoveData = null) -> bool:
 
 	# Enforce cancel rules if interrupting an active attack
 	if active_move != null:
-		var is_chain := (active_move.next_combo_move_id == next_move.move_id)
-		var is_special_cancel := (next_move.button == MoveData.ButtonType.SPECIAL and active_move.can_cancel_into_special)
+		var is_chain := active_move.next_combo_move_id == next_move.move_id
+		var is_special_cancel := (
+			next_move.button == MoveData.ButtonType.SPECIAL and active_move.can_cancel_into_special
+		)
 		if not is_chain and not is_special_cancel:
 			return false
 
@@ -85,19 +92,24 @@ func try_consume_buffered_attack(active_move: MoveData = null) -> bool:
 	input_buffer.consume_latest()
 	current_super -= next_move.super_cost
 	super_changed.emit(current_super, data.max_super)
-	state_machine.transition_to(&"Attack", { "move": next_move })
+	state_machine.transition_to(&"Attack", {"move": next_move})
 	return true
+
 
 func _setup_visuals() -> void:
 	_body_visual = ColorRect.new()
 	_body_visual.size = data.standing_hurtbox_size
-	_body_visual.position = Vector2(-data.standing_hurtbox_size.x * 0.5, -data.standing_hurtbox_size.y)
+	_body_visual.position = Vector2(
+		-data.standing_hurtbox_size.x * 0.5, -data.standing_hurtbox_size.y
+	)
 	_body_visual.color = Color(0.25, 0.65, 0.95)
 	add_child(_body_visual)
 
 	_facing_indicator = ColorRect.new()
 	_facing_indicator.size = Vector2(12.0, 12.0)
-	_facing_indicator.position = Vector2(12.0 if facing_direction == 1 else -24.0, -data.standing_hurtbox_size.y + 14.0)
+	_facing_indicator.position = Vector2(
+		12.0 if facing_direction == 1 else -24.0, -data.standing_hurtbox_size.y + 14.0
+	)
 	_facing_indicator.color = Color.WHITE
 	add_child(_facing_indicator)
 
@@ -108,6 +120,7 @@ func _setup_visuals() -> void:
 	pushbox.shape = rect
 	pushbox.position = Vector2(0.0, -data.standing_hurtbox_size.y * 0.5)
 	add_child(pushbox)
+
 
 func _setup_collision_boxes() -> void:
 	hurtbox = Hurtbox.new()
@@ -120,6 +133,7 @@ func _setup_collision_boxes() -> void:
 	hitbox.owner_fighter = self
 	add_child(hitbox)
 	hitbox.hit_landed.connect(_on_hit_landed)
+
 
 func _setup_state_machine() -> void:
 	state_machine = StateMachine.new()
@@ -146,6 +160,7 @@ func _setup_state_machine() -> void:
 	state_machine.initial_state = idle
 	add_child(state_machine)
 
+
 func _on_hit_landed(_target: Node, move: MoveData) -> void:
 	hitstop_remaining = move.hitstop_frames
 	current_super = mini(current_super + move.super_gain_on_hit, data.max_super)
@@ -154,8 +169,10 @@ func _on_hit_landed(_target: Node, move: MoveData) -> void:
 	if state_machine.current_state is FighterAttackState:
 		(state_machine.current_state as FighterAttackState).has_connected = true
 
+
 func is_defeated() -> bool:
 	return state_machine.current_state is FighterKOState
+
 
 func _on_hit_received(_hitbox: Hitbox, move: MoveData, attacker: Node) -> void:
 	if is_defeated():
@@ -169,14 +186,14 @@ func _on_hit_received(_hitbox: Hitbox, move: MoveData, attacker: Node) -> void:
 	var knockback := Vector2(move.knockback_velocity.x * push_dir, move.knockback_velocity.y)
 
 	if current_health <= 0:
-		state_machine.transition_to(&"KO", { "knockback": knockback })
+		state_machine.transition_to(&"KO", {"knockback": knockback})
 		defeated.emit(self)
 		return
 
-	state_machine.transition_to(&"Hitstun", {
-		"stun_frames": move.hitstun_frames,
-		"knockback": knockback
-	})
+	state_machine.transition_to(
+		&"Hitstun", {"stun_frames": move.hitstun_frames, "knockback": knockback}
+	)
+
 
 func _build_default_fighter_data() -> FighterData:
 	var fallback := FighterData.new()

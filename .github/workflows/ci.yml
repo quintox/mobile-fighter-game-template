@@ -16,6 +16,19 @@ env:
   GODOT_VERSION: "4.8"
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Check formatting and lint GDScript
+        run: make lint
+
   validate-and-test:
     runs-on: ubuntu-latest
 

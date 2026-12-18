@@ -21,7 +21,12 @@ extends Resource
 @export_group("Move List")
 @export var moves: Array[MoveData] = []
 
-func find_move(button: MoveData.ButtonType, direction: MoveData.DirectionModifier, current_move_id: StringName = &"") -> MoveData:
+
+func find_move(
+	button: MoveData.ButtonType,
+	direction: MoveData.DirectionModifier,
+	current_move_id: StringName = &""
+) -> MoveData:
 	# 1. Check for an active target auto-combo follow-up first (e.g., P -> P -> P)
 	if current_move_id != &"":
 		for move in moves:
@@ -42,6 +47,7 @@ func find_move(button: MoveData.ButtonType, direction: MoveData.DirectionModifie
 				return move
 
 	return null
+
 
 func get_move_by_id(id: StringName) -> MoveData:
 	for move in moves:

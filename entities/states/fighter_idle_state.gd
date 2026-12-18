@@ -1,12 +1,14 @@
 class_name FighterIdleState
 extends State
 
+
 func enter(_msg: Dictionary = {}) -> void:
 	super.enter(_msg)
 	var fighter := actor as Fighter
 	if fighter:
 		fighter.velocity.x = 0.0
 		fighter.set_body_color(Color(0.25, 0.65, 0.95))
+
 
 func physics_update(delta: float) -> void:
 	super.physics_update(delta)

@@ -3,6 +3,7 @@ extends State
 
 var stun_duration: int = 12
 
+
 func enter(msg: Dictionary = {}) -> void:
 	super.enter(msg)
 	stun_duration = msg.get("stun_frames", 12)
@@ -13,6 +14,7 @@ func enter(msg: Dictionary = {}) -> void:
 		fighter.hitbox.deactivate()
 		fighter.velocity = knockback
 		fighter.set_body_color(Color(0.9, 0.25, 0.35))
+
 
 func physics_update(delta: float) -> void:
 	super.physics_update(delta)

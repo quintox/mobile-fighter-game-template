@@ -30,9 +30,8 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Local Android builds & presets
+# Local Android builds
 build/
-export_presets.cfg
 
 # direnv
 .envrc
