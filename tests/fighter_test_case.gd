@@ -43,6 +43,13 @@ func spawn_fighter(prefix: String, pos: Vector2, facing: int) -> Fighter:
 	return fighter
 
 
+## Adds a StageWall whose stage-facing edge is at inner_edge_x. side: -1 left wall, 1 right wall.
+func spawn_wall(inner_edge_x: float, side: int) -> StageWall:
+	var wall := StageWall.create(inner_edge_x, side)
+	add_child_autofree(wall)
+	return wall
+
+
 ## Runs exactly n physics frames. GUT's wait_physics_frames(n) runs n + 1.
 func advance_frames(n: int) -> void:
 	for i in range(n):

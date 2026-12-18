@@ -7,6 +7,9 @@ signal health_changed(current_hp: int, max_hp: int)
 signal super_changed(current_super: int, max_super: int)
 signal defeated(fighter: Fighter)
 
+## Deceleration per frame for knockback, blockstun and wall pushback.
+const PUSHBACK_DECEL: float = 25.0
+
 @export var data: FighterData
 @export var player_prefix: String = "p1_"
 @export var is_ai_controlled: bool = false
@@ -18,6 +21,8 @@ var frame_count: int = 0
 var hitstop_remaining: int = 0
 var current_move_id: StringName = &""
 var is_crouching: bool = false
+## Pushback this fighter takes from a hit it landed on a defender at a wall.
+var wall_pushback: float = 0.0
 
 var input_buffer: InputBuffer
 var state_machine: StateMachine
@@ -25,6 +30,8 @@ var hurtbox: Hurtbox
 var hitbox: Hitbox
 var _body_visual: ColorRect
 var _facing_indicator: ColorRect
+## Attacker of the last hit, until its pushback has reached a wall or the stun ends.
+var _pushback_attacker: Fighter
 
 
 func _ready() -> void:
@@ -54,7 +61,10 @@ func _physics_process(delta: float) -> void:
 	if state_machine:
 		state_machine.physics_tick(delta)
 
+	var pushed_x := velocity.x
 	move_and_slide()
+	_transfer_pushback_at_wall(pushed_x)
+	_apply_wall_pushback(delta)
 
 
 func set_facing(dir: int) -> void:
@@ -231,6 +241,34 @@ func can_block(move: MoveData) -> bool:
 	return move.hit_level != MoveData.HitLevel.LOW
 
 
+## A stunned defender pushed into a wall gives the pushback it has left to the attacker.
+func _transfer_pushback_at_wall(pushed_x: float) -> void:
+	if _pushback_attacker == null:
+		return
+	if not is_instance_valid(_pushback_attacker) or not _is_in_pushback_state():
+		_pushback_attacker = null
+		return
+	if pushed_x == 0.0:
+		return
+	for i in get_slide_collision_count():
+		var collision := get_slide_collision(i)
+		if collision.get_collider() is StageWall and pushed_x * collision.get_normal().x < 0.0:
+			_pushback_attacker.wall_pushback = -pushed_x
+			_pushback_attacker = null
+			return
+
+
+func _apply_wall_pushback(delta: float) -> void:
+	if wall_pushback == 0.0:
+		return
+	move_and_collide(Vector2(wall_pushback * delta, 0.0))
+	wall_pushback = move_toward(wall_pushback, 0.0, PUSHBACK_DECEL)
+
+
+func _is_in_pushback_state() -> bool:
+	return state_machine.current_state.name in [&"Hitstun", &"Blockstun", &"Knockdown"]
+
+
 func is_defeated() -> bool:
 	return state_machine.current_state is FighterKOState
 
@@ -246,6 +284,7 @@ func _on_hit_received(_hitbox: Hitbox, move: MoveData, attacker: Node) -> void:
 
 	var push_dir := 1 if (attacker and attacker.global_position.x < global_position.x) else -1
 	var knockback := Vector2(move.knockback_velocity.x * push_dir, move.knockback_velocity.y)
+	_pushback_attacker = attacker as Fighter
 
 	if can_block(move):
 		hurtbox.last_hit_blocked = true
