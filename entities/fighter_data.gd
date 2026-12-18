@@ -25,6 +25,12 @@ extends Resource
 @export var super_jump_input_window: int = 10
 @export var gravity: float = 1800.0
 
+@export_group("Knockdown")
+## Frames lying on the ground after landing from a knockdown.
+@export var knockdown_frames: int = 30
+## Frames to get up before the fighter can act again.
+@export var wakeup_frames: int = 20
+
 @export_group("Hurtbox Dimensions")
 @export var standing_hurtbox_size: Vector2 = Vector2(48.0, 110.0)
 @export var crouching_hurtbox_size: Vector2 = Vector2(48.0, 70.0)

@@ -23,6 +23,8 @@ enum HitLevel { HIGH, MID, LOW }
 
 @export_group("Combat Properties")
 @export var hit_level: HitLevel = HitLevel.MID
+## On hit (not on block), the defender goes to Knockdown instead of Hitstun.
+@export var causes_knockdown: bool = false
 @export var damage: int = 50
 @export var knockback_velocity: Vector2 = Vector2(180.0, 0.0)
 @export var super_gain_on_hit: int = 10
