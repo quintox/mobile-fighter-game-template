@@ -42,24 +42,29 @@ extends Resource
 func find_move(
 	button: MoveData.ButtonType,
 	direction: MoveData.DirectionModifier,
-	current_move_id: StringName = &""
+	current_move_id: StringName = &"",
+	airborne: bool = false
 ) -> MoveData:
 	# 1. Check for an active target auto-combo follow-up first (e.g., P -> P -> P)
 	if current_move_id != &"":
 		for move in moves:
 			if move.move_id == current_move_id and move.next_combo_move_id != &"":
 				var next_move := get_move_by_id(move.next_combo_move_id)
-				if next_move and next_move.button == button:
+				if next_move and next_move.button == button and next_move.is_air_move == airborne:
 					return next_move
 
 	# 2. Match exact button + directional modifier (e.g., Forward + SP)
 	for move in moves:
+		if move.is_air_move != airborne:
+			continue
 		if move.button == button and move.direction == direction:
 			return move
 
 	# 3. Fallback to Neutral button version if directional variant doesn't exist
 	if direction != MoveData.DirectionModifier.NEUTRAL:
 		for move in moves:
+			if move.is_air_move != airborne:
+				continue
 			if move.button == button and move.direction == MoveData.DirectionModifier.NEUTRAL:
 				return move
 
