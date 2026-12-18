@@ -174,6 +174,8 @@ func _setup_state_machine() -> void:
 	crouch.name = &"Crouch"
 	var jump := FighterJumpState.new()
 	jump.name = &"Jump"
+	var blockstun := FighterBlockstunState.new()
+	blockstun.name = &"Blockstun"
 	var attack := FighterAttackState.new()
 	attack.name = &"Attack"
 	var hitstun := FighterHitstunState.new()
@@ -185,6 +187,7 @@ func _setup_state_machine() -> void:
 	state_machine.add_child(walk)
 	state_machine.add_child(crouch)
 	state_machine.add_child(jump)
+	state_machine.add_child(blockstun)
 	state_machine.add_child(attack)
 	state_machine.add_child(hitstun)
 	state_machine.add_child(ko)
@@ -192,13 +195,33 @@ func _setup_state_machine() -> void:
 	add_child(state_machine)
 
 
-func _on_hit_landed(_target: Node, move: MoveData) -> void:
-	hitstop_remaining = move.hitstop_frames
-	current_super = mini(current_super + move.super_gain_on_hit, data.max_super)
-	super_changed.emit(current_super, data.max_super)
+func _on_hit_landed(_target: Node, move: MoveData, blocked: bool) -> void:
+	hitstop_remaining = get_hitstop_frames(move, blocked)
+	if not blocked:
+		current_super = mini(current_super + move.super_gain_on_hit, data.max_super)
+		super_changed.emit(current_super, data.max_super)
 
 	if state_machine.current_state is FighterAttackState:
 		(state_machine.current_state as FighterAttackState).has_connected = true
+
+
+## Blocked hits freeze for half the move's hitstop.
+func get_hitstop_frames(move: MoveData, blocked: bool) -> int:
+	return floori(move.hitstop_frames / 2.0) if blocked else move.hitstop_frames
+
+
+## Grounded, holding back from a neutral, moving or blocking state, with a matching posture.
+func can_block(move: MoveData) -> bool:
+	if not is_on_floor():
+		return false
+	if not state_machine.current_state.name in [&"Idle", &"Walk", &"Crouch", &"Blockstun"]:
+		return false
+	if input_buffer.get_horizontal_direction() != -facing_direction:
+		return false
+	var crouching := input_buffer.is_holding_down()
+	if crouching:
+		return move.hit_level != MoveData.HitLevel.HIGH
+	return move.hit_level != MoveData.HitLevel.LOW
 
 
 func is_defeated() -> bool:
@@ -209,12 +232,28 @@ func _on_hit_received(_hitbox: Hitbox, move: MoveData, attacker: Node) -> void:
 	if is_defeated():
 		return
 
+	var push_dir := 1 if (attacker and attacker.global_position.x < global_position.x) else -1
+	var knockback := Vector2(move.knockback_velocity.x * push_dir, move.knockback_velocity.y)
+
+	if can_block(move):
+		hurtbox.last_hit_blocked = true
+		hitstop_remaining = get_hitstop_frames(move, true)
+		(
+			state_machine
+			. transition_to(
+				&"Blockstun",
+				{
+					"stun_frames": move.blockstun_frames,
+					"pushback": knockback.x,
+					"crouching": input_buffer.is_holding_down(),
+				}
+			)
+		)
+		return
+
 	hitstop_remaining = move.hitstop_frames
 	current_health = maxi(current_health - move.damage, 0)
 	health_changed.emit(current_health, data.max_health)
-
-	var push_dir := 1 if (attacker and attacker.global_position.x < global_position.x) else -1
-	var knockback := Vector2(move.knockback_velocity.x * push_dir, move.knockback_velocity.y)
 
 	if current_health <= 0:
 		state_machine.transition_to(&"KO", {"knockback": knockback})
@@ -268,6 +307,7 @@ func _build_default_fighter_data() -> FighterData:
 	special.startup_frames = 6
 	special.active_frames = 5
 	special.recovery_frames = 16
+	special.hit_level = MoveData.HitLevel.HIGH
 	special.hitstop_frames = 10
 	special.hitstun_frames = 20
 	special.damage = 140

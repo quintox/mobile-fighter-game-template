@@ -3,7 +3,7 @@ extends Area2D
 
 ## Active attack volume spawned during a MoveData's active frames.
 
-signal hit_landed(target_fighter: Node, move: MoveData)
+signal hit_landed(target_fighter: Node, move: MoveData, blocked: bool)
 
 @export var owner_fighter: Node
 
@@ -63,5 +63,5 @@ func _on_area_entered(area: Area2D) -> void:
 		if target == null or target == owner_fighter or _already_hit.has(target):
 			return
 		_already_hit.append(target)
-		area.receive_hit(self, active_move, owner_fighter)
-		hit_landed.emit(target, active_move)
+		var blocked: bool = area.receive_hit(self, active_move, owner_fighter)
+		hit_landed.emit(target, active_move, blocked)

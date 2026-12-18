@@ -6,6 +6,8 @@ extends Area2D
 signal hit_received(hitbox: Hitbox, move: MoveData, attacker: Node)
 
 @export var owner_fighter: Node
+## Set by the owner while it handles hit_received.
+var last_hit_blocked: bool = false
 
 var _shape: CollisionShape2D
 var _rect_shape: RectangleShape2D
@@ -35,5 +37,8 @@ func get_size() -> Vector2:
 	return _rect_shape.size if _rect_shape else Vector2.ZERO
 
 
-func receive_hit(hitbox: Hitbox, move: MoveData, attacker: Node) -> void:
+## Returns true if the owner blocked the hit.
+func receive_hit(hitbox: Hitbox, move: MoveData, attacker: Node) -> bool:
+	last_hit_blocked = false
 	hit_received.emit(hitbox, move, attacker)
+	return last_hit_blocked
