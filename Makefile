@@ -1,7 +1,7 @@
 GODOT ?= godot
 GDTOOLKIT_VERSION ?= 4.*
 UV_BIN := $(shell uv tool dir --bin 2>/dev/null)
-GD_FILES = $(shell git ls-files '*.gd')
+GD_FILES = $(shell git ls-files --cached --others --exclude-standard '*.gd' ':(exclude)addons/**')
 ANDROID_APK := build/mobile-fighter-debug.apk
 
 .PHONY: lint format format-check tests android-build gdtoolkit
@@ -28,7 +28,7 @@ lint: format-check
 tests:
 	$(call banner,tests)
 	$(GODOT) --headless --import
-	$(GODOT) --headless -s res://tests/test_runner.gd
+	$(GODOT) --headless -s addons/gut/gut_cmdln.gd
 
 android-build:
 	$(call banner,android-build)

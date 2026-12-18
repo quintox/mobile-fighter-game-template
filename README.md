@@ -31,7 +31,7 @@ mobile-fighter-game-template/
 │   └── dummy_striker/     # (Planned) Reference fighter; its moves are built in code for now
 ├── ui/                    # Mobile touch controls, HUD (health/super meters), and debug overlays
 ├── scenes/                # Training arena, match loop, and character select templates
-└── tests/                 # Automated unit tests for input buffering, frame data, and state transitions
+└── tests/                 # GUT tests: unit/ for data and input, combat/ for live fighters
 ```
 
 ---
@@ -61,7 +61,7 @@ Open the project in Godot and run it. The main scene is `scenes/training_stage.t
 
 ### Make targets
 ```bash
-make tests          # import the project and run the headless test suite
+make tests          # import the project and run all GUT tests in tests/
 make lint           # format-check, then gdlint all tracked .gd files
 make format         # gdformat all tracked .gd files
 make format-check   # fail if any file needs formatting

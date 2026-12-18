@@ -57,8 +57,5 @@ jobs:
           mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
           chmod +x ~/godot/godot
 
-      - name: Import project and register class_name cache
-        run: ~/godot/godot --headless --import
-
-      - name: Run headless CLI test suite
-        run: ~/godot/godot --headless -s res://tests/test_runner.gd
+      - name: Run GUT test suite
+        run: make tests GODOT=$HOME/godot/godot
