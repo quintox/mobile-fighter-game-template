@@ -29,6 +29,7 @@ func enter(_msg: Dictionary = {}) -> void:
 		has_attacked = true
 		# Already in the air: no take-off frame to skip
 		_airborne_frames = 1
+		fighter.set_pose(&"jump")
 		return
 
 	# Decide now: the down tap must come right before up was pressed
@@ -36,6 +37,8 @@ func enter(_msg: Dictionary = {}) -> void:
 	fighter.velocity.x = 0.0
 	fighter.set_crouching(false)
 	fighter.set_body_color(Color(0.95, 0.55, 0.85) if is_super_jump else Color(0.65, 0.45, 0.95))
+	# Squat during pre-jump, tuck once airborne
+	fighter.set_pose(&"crouch")
 
 
 func physics_update(delta: float) -> void:
@@ -62,6 +65,7 @@ func physics_update(delta: float) -> void:
 
 func _take_off(fighter: Fighter) -> void:
 	is_airborne = true
+	fighter.set_pose(&"jump")
 	jump_direction = fighter.input_buffer.get_horizontal_direction()
 	var speed := fighter.data.jump_horizontal_speed
 	if is_super_jump:

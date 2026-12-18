@@ -4,7 +4,7 @@ UV_BIN := $(shell uv tool dir --bin 2>/dev/null)
 GD_FILES = $(shell git ls-files --cached --others --exclude-standard '*.gd' ':(exclude)addons/**')
 ANDROID_APK := build/mobile-fighter-debug.apk
 
-.PHONY: lint format format-check tests android-build gdtoolkit
+.PHONY: lint format format-check tests android-build poses gdtoolkit
 
 LINE := ----------------------------------------
 banner = @printf '\n+%s+\n| %-38s |\n+%s+\n' '$(LINE)' '$(1)' '$(LINE)'
@@ -29,6 +29,12 @@ tests:
 	$(call banner,tests)
 	$(GODOT) --headless --import
 	$(GODOT) --headless -s addons/gut/gut_cmdln.gd
+
+# Renders every stick figure pose to build/stick_figure_poses.png (needs a display)
+poses:
+	$(call banner,poses)
+	$(GODOT) --headless --import
+	$(GODOT) --path . --audio-driver Dummy -s tools/pose_gallery.gd
 
 android-build:
 	$(call banner,android-build)

@@ -14,6 +14,7 @@ func enter(msg: Dictionary = {}) -> void:
 		fighter.hitbox.deactivate()
 		fighter.velocity = knockback
 		fighter.set_body_color(Color(0.9, 0.25, 0.35))
+		fighter.set_pose(&"hitstun")
 
 
 func physics_update(delta: float) -> void:

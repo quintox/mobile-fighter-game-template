@@ -23,6 +23,7 @@ func enter(_msg: Dictionary = {}) -> void:
 		-fighter.facing_direction * fighter.data.backdash_speed, fighter.data.backdash_jump_velocity
 	)
 	fighter.set_body_color(Color(0.95, 0.95, 0.55))
+	fighter.set_pose(&"backdash")
 
 
 func exit() -> void:
