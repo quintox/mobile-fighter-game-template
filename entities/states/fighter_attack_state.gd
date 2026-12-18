@@ -19,6 +19,7 @@ func enter(msg: Dictionary = {}) -> void:
 		fighter.velocity.x = 0.0
 	fighter.current_move_id = current_move.move_id
 	fighter.set_body_color(Color(0.95, 0.75, 0.2))
+	fighter.set_pose(Fighter.pose_for_move(current_move))
 
 
 func exit() -> void:

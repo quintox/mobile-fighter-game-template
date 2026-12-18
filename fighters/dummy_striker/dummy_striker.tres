@@ -26,6 +26,7 @@ hitbox_offset = Vector2(48, -40)
 hitbox_size = Vector2(56, 32)
 next_combo_move_id = &"jab_2"
 can_cancel_into_special = true
+pose = &"punch"
 
 [sub_resource type="Resource" id="move_jab_2"]
 script = ExtResource("1_move")
@@ -50,6 +51,7 @@ hitbox_offset = Vector2(48, -40)
 hitbox_size = Vector2(56, 32)
 next_combo_move_id = &""
 can_cancel_into_special = true
+pose = &"punch"
 
 [sub_resource type="Resource" id="move_roundhouse_kick"]
 script = ExtResource("1_move")
@@ -74,6 +76,7 @@ hitbox_offset = Vector2(58, -45)
 hitbox_size = Vector2(68, 36)
 next_combo_move_id = &""
 can_cancel_into_special = true
+pose = &"kick"
 
 [sub_resource type="Resource" id="move_sweep"]
 script = ExtResource("1_move")
@@ -98,6 +101,7 @@ hitbox_offset = Vector2(60, -14)
 hitbox_size = Vector2(80, 24)
 next_combo_move_id = &""
 can_cancel_into_special = false
+pose = &"sweep"
 
 [sub_resource type="Resource" id="move_dash_upper"]
 script = ExtResource("1_move")
@@ -122,6 +126,7 @@ hitbox_offset = Vector2(54, -60)
 hitbox_size = Vector2(64, 72)
 next_combo_move_id = &""
 can_cancel_into_special = true
+pose = &"special"
 
 [sub_resource type="Resource" id="move_air_punch"]
 script = ExtResource("1_move")
@@ -146,6 +151,7 @@ hitbox_offset = Vector2(40, -30)
 hitbox_size = Vector2(48, 32)
 next_combo_move_id = &""
 can_cancel_into_special = false
+pose = &"air_punch"
 
 [sub_resource type="Resource" id="move_air_kick"]
 script = ExtResource("1_move")
@@ -170,6 +176,7 @@ hitbox_offset = Vector2(44, 8)
 hitbox_size = Vector2(60, 48)
 next_combo_move_id = &""
 can_cancel_into_special = false
+pose = &"air_kick"
 
 [sub_resource type="Resource" id="move_air_special"]
 script = ExtResource("1_move")
@@ -194,6 +201,7 @@ hitbox_offset = Vector2(40, 12)
 hitbox_size = Vector2(64, 56)
 next_combo_move_id = &""
 can_cancel_into_special = false
+pose = &"air_special"
 
 [resource]
 script = ExtResource("2_fighter")

@@ -23,6 +23,7 @@ func enter(msg: Dictionary = {}) -> void:
 	fighter.velocity = msg.get("knockback", Vector2.ZERO)
 	fighter.set_crouching(false)
 	fighter.set_body_color(Color(0.9, 0.25, 0.35))
+	fighter.set_pose(&"hitstun")
 
 
 func exit() -> void:
@@ -58,6 +59,8 @@ func _set_phase(next: Phase, fighter: Fighter) -> void:
 		fighter.velocity.x = 0.0
 		fighter.set_crouching(true)
 		fighter.set_body_color(Color(0.5, 0.2, 0.25))
+		fighter.set_pose(&"knockdown")
 	else:
 		fighter.set_crouching(false)
 		fighter.set_body_color(Color(0.8, 0.6, 0.65))
+		fighter.set_pose(&"getup")

@@ -33,6 +33,8 @@ enum HitLevel { HIGH, MID, LOW }
 @export var super_cost: int = 0
 @export var hitbox_offset: Vector2 = Vector2(48.0, -40.0)
 @export var hitbox_size: Vector2 = Vector2(56.0, 32.0)
+## StickFigure pose while the move runs. Empty: picked from the button.
+@export var pose: StringName = &""
 
 @export_group("Chain / Cancel Windows")
 @export var next_combo_move_id: StringName = &""

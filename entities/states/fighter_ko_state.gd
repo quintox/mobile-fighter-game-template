@@ -15,6 +15,7 @@ func enter(msg: Dictionary = {}) -> void:
 	fighter.input_buffer.clear()
 	fighter.velocity = msg.get("knockback", Vector2.ZERO)
 	fighter.set_body_color(Color(0.45, 0.45, 0.5))
+	fighter.set_pose(&"ko")
 
 
 func physics_update(delta: float) -> void:
