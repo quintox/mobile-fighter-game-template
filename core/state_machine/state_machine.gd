@@ -6,6 +6,8 @@ extends Node
 signal state_changed(previous_state: StringName, new_state: StringName)
 
 @export var initial_state: State
+## When true, the owner calls physics_tick() and this node does not tick on its own.
+@export var manual_tick: bool = false
 
 var current_state: State
 var states: Dictionary = {}
@@ -23,6 +25,9 @@ func _ready() -> void:
 		current_state = initial_state
 		current_state.enter()
 
+	# Set here, not before add_child: Godot turns physics processing on at ready
+	set_physics_process(not manual_tick)
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if current_state:
@@ -30,6 +35,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	physics_tick(delta)
+
+
+func physics_tick(delta: float) -> void:
 	if current_state:
 		current_state.physics_update(delta)
 

@@ -51,8 +51,8 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y += data.gravity * delta
 
-	if state_machine and state_machine.current_state:
-		state_machine.current_state.physics_update(delta)
+	if state_machine:
+		state_machine.physics_tick(delta)
 
 	move_and_slide()
 
@@ -155,8 +155,8 @@ func _setup_collision_boxes() -> void:
 func _setup_state_machine() -> void:
 	state_machine = StateMachine.new()
 	state_machine.name = "StateMachine"
-	# Disable StateMachine's own _physics_process so Fighter controls hitstop pausing
-	state_machine.set_physics_process(false)
+	# Fighter ticks the StateMachine itself so hitstop can pause it
+	state_machine.manual_tick = true
 
 	var idle := FighterIdleState.new()
 	idle.name = &"Idle"
