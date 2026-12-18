@@ -4,6 +4,7 @@ extends Node2D
 ## Playable 1v1 training arena with stage walls, HUD, and touch controls.
 ## Fighters turn to face each other on their own (Fighter.can_turn_around()).
 
+const FIGHTER_DATA: FighterData = preload("res://fighters/dummy_striker/dummy_striker.tres")
 const FLOOR_Y: float = 540.0
 ## Inner wall edges. A fighter's center stops half a body width (24 px) inside them.
 const LEFT_WALL_X: float = 56.0
@@ -20,6 +21,7 @@ func _ready() -> void:
 
 	p1 = Fighter.new()
 	p1.name = "Player1"
+	p1.data = FIGHTER_DATA
 	p1.player_prefix = "p1_"
 	p1.position = Vector2(420.0, FLOOR_Y)
 	p1.facing_direction = 1
@@ -27,6 +29,7 @@ func _ready() -> void:
 
 	p2 = Fighter.new()
 	p2.name = "TrainingDummy"
+	p2.data = FIGHTER_DATA
 	p2.is_ai_controlled = true
 	p2.player_prefix = "p2_"
 	p2.position = Vector2(860.0, FLOOR_Y)

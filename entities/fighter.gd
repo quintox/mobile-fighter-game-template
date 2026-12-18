@@ -10,6 +10,8 @@ signal defeated(fighter: Fighter)
 ## Collision layer for fighter bodies: they collide with the world (layer 1), not each other.
 const FIGHTER_LAYER: int = 4
 const GROUP: StringName = &"fighters"
+## Fighter used when no data is set.
+const DEFAULT_DATA_PATH: String = "res://fighters/dummy_striker/dummy_striker.tres"
 
 ## Deceleration per frame for knockback, blockstun and wall pushback.
 const PUSHBACK_DECEL: float = 25.0
@@ -41,8 +43,9 @@ var _pushbox_sides: Dictionary = {}
 
 
 func _ready() -> void:
-	if data == null:
-		data = _build_default_fighter_data()
+	# Own copy, so changes to one fighter's data never reach another fighter or the file
+	var source := data if data != null else load(DEFAULT_DATA_PATH) as FighterData
+	data = source.copy_for_fighter()
 
 	current_health = data.max_health
 	add_to_group(GROUP)
@@ -451,119 +454,3 @@ func _on_hit_received(_hitbox: Hitbox, move: MoveData, attacker: Node) -> void:
 	state_machine.transition_to(
 		&"Hitstun", {"stun_frames": move.hitstun_frames, "knockback": knockback}
 	)
-
-
-func _build_default_fighter_data() -> FighterData:
-	var fallback := FighterData.new()
-
-	var jab1 := MoveData.new()
-	jab1.move_id = &"jab_1"
-	jab1.display_name = "Light Punch"
-	jab1.button = MoveData.ButtonType.PUNCH
-	jab1.startup_frames = 4
-	jab1.active_frames = 3
-	jab1.recovery_frames = 8
-	jab1.damage = 40
-	jab1.next_combo_move_id = &"jab_2"
-
-	var jab2 := MoveData.new()
-	jab2.move_id = &"jab_2"
-	jab2.display_name = "Straight Punch"
-	jab2.button = MoveData.ButtonType.PUNCH
-	jab2.startup_frames = 5
-	jab2.active_frames = 4
-	jab2.recovery_frames = 10
-	jab2.damage = 65
-	jab2.knockback_velocity = Vector2(240.0, 0.0)
-
-	var kick := MoveData.new()
-	kick.move_id = &"roundhouse_kick"
-	kick.display_name = "Roundhouse Kick"
-	kick.button = MoveData.ButtonType.KICK
-	kick.startup_frames = 7
-	kick.active_frames = 4
-	kick.recovery_frames = 14
-	kick.damage = 85
-	kick.hitbox_offset = Vector2(58.0, -45.0)
-	kick.hitbox_size = Vector2(68.0, 36.0)
-	kick.knockback_velocity = Vector2(300.0, 0.0)
-
-	var sweep := MoveData.new()
-	sweep.move_id = &"sweep"
-	sweep.display_name = "Sweep"
-	sweep.button = MoveData.ButtonType.KICK
-	sweep.direction = MoveData.DirectionModifier.DOWN
-	sweep.startup_frames = 8
-	sweep.active_frames = 4
-	sweep.recovery_frames = 20
-	sweep.hit_level = MoveData.HitLevel.LOW
-	sweep.causes_knockdown = true
-	sweep.can_cancel_into_special = false
-	sweep.hitstop_frames = 8
-	sweep.damage = 70
-	sweep.hitbox_offset = Vector2(60.0, -14.0)
-	sweep.hitbox_size = Vector2(80.0, 24.0)
-	sweep.knockback_velocity = Vector2(160.0, -240.0)
-
-	var special := MoveData.new()
-	special.move_id = &"dash_upper"
-	special.display_name = "Rising Special"
-	special.button = MoveData.ButtonType.SPECIAL
-	special.startup_frames = 6
-	special.active_frames = 5
-	special.recovery_frames = 16
-	special.hit_level = MoveData.HitLevel.HIGH
-	special.hitstop_frames = 10
-	special.hitstun_frames = 20
-	special.damage = 140
-	special.hitbox_offset = Vector2(54.0, -60.0)
-	special.hitbox_size = Vector2(64.0, 72.0)
-	special.knockback_velocity = Vector2(360.0, -180.0)
-
-	fallback.moves = [jab1, jab2, kick, sweep, special]
-	fallback.moves.append_array(_build_default_air_moves())
-	return fallback
-
-
-func _build_default_air_moves() -> Array[MoveData]:
-	var air_punch := _air_move(&"air_punch", "Jumping Punch", MoveData.ButtonType.PUNCH)
-	air_punch.startup_frames = 4
-	air_punch.active_frames = 5
-	air_punch.recovery_frames = 8
-	air_punch.damage = 45
-	air_punch.hitbox_offset = Vector2(40.0, -30.0)
-	air_punch.hitbox_size = Vector2(48.0, 32.0)
-
-	var air_kick := _air_move(&"air_kick", "Jumping Kick", MoveData.ButtonType.KICK)
-	air_kick.startup_frames = 6
-	air_kick.active_frames = 6
-	air_kick.recovery_frames = 10
-	air_kick.damage = 70
-	air_kick.hitbox_offset = Vector2(44.0, 8.0)
-	air_kick.hitbox_size = Vector2(60.0, 48.0)
-	air_kick.knockback_velocity = Vector2(220.0, 0.0)
-
-	var air_special := _air_move(&"air_special", "Diving Special", MoveData.ButtonType.SPECIAL)
-	air_special.startup_frames = 7
-	air_special.active_frames = 6
-	air_special.recovery_frames = 14
-	air_special.hitstop_frames = 9
-	air_special.hitstun_frames = 18
-	air_special.damage = 100
-	air_special.hitbox_offset = Vector2(40.0, 12.0)
-	air_special.hitbox_size = Vector2(64.0, 56.0)
-	air_special.knockback_velocity = Vector2(300.0, -120.0)
-
-	return [air_punch, air_kick, air_special]
-
-
-## Air moves hit high and cannot chain or cancel: one attack per jump.
-func _air_move(id: StringName, display: String, button: MoveData.ButtonType) -> MoveData:
-	var move := MoveData.new()
-	move.move_id = id
-	move.display_name = display
-	move.button = button
-	move.is_air_move = true
-	move.hit_level = MoveData.HitLevel.HIGH
-	move.can_cancel_into_special = false
-	return move

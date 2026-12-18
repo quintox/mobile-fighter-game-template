@@ -1,0 +1,226 @@
+[gd_resource type="Resource" script_class="FighterData" format=3]
+
+[ext_resource type="Script" path="res://entities/move_data.gd" id="1_move"]
+[ext_resource type="Script" path="res://entities/fighter_data.gd" id="2_fighter"]
+
+[sub_resource type="Resource" id="move_jab_1"]
+script = ExtResource("1_move")
+move_id = &"jab_1"
+display_name = "Light Punch"
+button = 0
+direction = 0
+startup_frames = 4
+active_frames = 3
+recovery_frames = 8
+hitstop_frames = 6
+hitstun_frames = 14
+blockstun_frames = 10
+hit_level = 1
+causes_knockdown = false
+is_air_move = false
+damage = 40
+knockback_velocity = Vector2(180, 0)
+super_gain_on_hit = 10
+super_cost = 0
+hitbox_offset = Vector2(48, -40)
+hitbox_size = Vector2(56, 32)
+next_combo_move_id = &"jab_2"
+can_cancel_into_special = true
+
+[sub_resource type="Resource" id="move_jab_2"]
+script = ExtResource("1_move")
+move_id = &"jab_2"
+display_name = "Straight Punch"
+button = 0
+direction = 0
+startup_frames = 5
+active_frames = 4
+recovery_frames = 10
+hitstop_frames = 6
+hitstun_frames = 14
+blockstun_frames = 10
+hit_level = 1
+causes_knockdown = false
+is_air_move = false
+damage = 65
+knockback_velocity = Vector2(240, 0)
+super_gain_on_hit = 10
+super_cost = 0
+hitbox_offset = Vector2(48, -40)
+hitbox_size = Vector2(56, 32)
+next_combo_move_id = &""
+can_cancel_into_special = true
+
+[sub_resource type="Resource" id="move_roundhouse_kick"]
+script = ExtResource("1_move")
+move_id = &"roundhouse_kick"
+display_name = "Roundhouse Kick"
+button = 1
+direction = 0
+startup_frames = 7
+active_frames = 4
+recovery_frames = 14
+hitstop_frames = 6
+hitstun_frames = 14
+blockstun_frames = 10
+hit_level = 1
+causes_knockdown = false
+is_air_move = false
+damage = 85
+knockback_velocity = Vector2(300, 0)
+super_gain_on_hit = 10
+super_cost = 0
+hitbox_offset = Vector2(58, -45)
+hitbox_size = Vector2(68, 36)
+next_combo_move_id = &""
+can_cancel_into_special = true
+
+[sub_resource type="Resource" id="move_sweep"]
+script = ExtResource("1_move")
+move_id = &"sweep"
+display_name = "Sweep"
+button = 1
+direction = 3
+startup_frames = 8
+active_frames = 4
+recovery_frames = 20
+hitstop_frames = 8
+hitstun_frames = 14
+blockstun_frames = 10
+hit_level = 2
+causes_knockdown = true
+is_air_move = false
+damage = 70
+knockback_velocity = Vector2(160, -240)
+super_gain_on_hit = 10
+super_cost = 0
+hitbox_offset = Vector2(60, -14)
+hitbox_size = Vector2(80, 24)
+next_combo_move_id = &""
+can_cancel_into_special = false
+
+[sub_resource type="Resource" id="move_dash_upper"]
+script = ExtResource("1_move")
+move_id = &"dash_upper"
+display_name = "Rising Special"
+button = 2
+direction = 0
+startup_frames = 6
+active_frames = 5
+recovery_frames = 16
+hitstop_frames = 10
+hitstun_frames = 20
+blockstun_frames = 10
+hit_level = 0
+causes_knockdown = false
+is_air_move = false
+damage = 140
+knockback_velocity = Vector2(360, -180)
+super_gain_on_hit = 10
+super_cost = 0
+hitbox_offset = Vector2(54, -60)
+hitbox_size = Vector2(64, 72)
+next_combo_move_id = &""
+can_cancel_into_special = true
+
+[sub_resource type="Resource" id="move_air_punch"]
+script = ExtResource("1_move")
+move_id = &"air_punch"
+display_name = "Jumping Punch"
+button = 0
+direction = 0
+startup_frames = 4
+active_frames = 5
+recovery_frames = 8
+hitstop_frames = 6
+hitstun_frames = 14
+blockstun_frames = 10
+hit_level = 0
+causes_knockdown = false
+is_air_move = true
+damage = 45
+knockback_velocity = Vector2(180, 0)
+super_gain_on_hit = 10
+super_cost = 0
+hitbox_offset = Vector2(40, -30)
+hitbox_size = Vector2(48, 32)
+next_combo_move_id = &""
+can_cancel_into_special = false
+
+[sub_resource type="Resource" id="move_air_kick"]
+script = ExtResource("1_move")
+move_id = &"air_kick"
+display_name = "Jumping Kick"
+button = 1
+direction = 0
+startup_frames = 6
+active_frames = 6
+recovery_frames = 10
+hitstop_frames = 6
+hitstun_frames = 14
+blockstun_frames = 10
+hit_level = 0
+causes_knockdown = false
+is_air_move = true
+damage = 70
+knockback_velocity = Vector2(220, 0)
+super_gain_on_hit = 10
+super_cost = 0
+hitbox_offset = Vector2(44, 8)
+hitbox_size = Vector2(60, 48)
+next_combo_move_id = &""
+can_cancel_into_special = false
+
+[sub_resource type="Resource" id="move_air_special"]
+script = ExtResource("1_move")
+move_id = &"air_special"
+display_name = "Diving Special"
+button = 2
+direction = 0
+startup_frames = 7
+active_frames = 6
+recovery_frames = 14
+hitstop_frames = 9
+hitstun_frames = 18
+blockstun_frames = 10
+hit_level = 0
+causes_knockdown = false
+is_air_move = true
+damage = 100
+knockback_velocity = Vector2(300, -120)
+super_gain_on_hit = 10
+super_cost = 0
+hitbox_offset = Vector2(40, 12)
+hitbox_size = Vector2(64, 56)
+next_combo_move_id = &""
+can_cancel_into_special = false
+
+[resource]
+script = ExtResource("2_fighter")
+fighter_id = &"dummy_striker"
+display_name = "Dummy Striker"
+max_health = 1000
+max_super = 100
+walk_forward_speed = 240.0
+walk_backward_speed = 190.0
+jump_velocity = -620.0
+jump_horizontal_speed = 260.0
+prejump_frames = 4
+super_jump_distance_scale = 1.6
+super_jump_tap_max_frames = 8
+super_jump_input_window = 10
+gravity = 1800.0
+dash_input_window = 12
+run_speed = 440.0
+run_stop_frames = 6
+backdash_speed = 330.0
+backdash_jump_velocity = -300.0
+backdash_invincible_frames = 6
+backdash_recovery_frames = 6
+knockdown_frames = 30
+wakeup_frames = 20
+standing_hurtbox_size = Vector2(48, 110)
+crouching_hurtbox_size = Vector2(48, 70)
+pushbox_size = Vector2(48, 80)
+air_pushbox_lift = 40.0
+moves = Array[ExtResource("1_move")]([SubResource("move_jab_1"), SubResource("move_jab_2"), SubResource("move_roundhouse_kick"), SubResource("move_sweep"), SubResource("move_dash_upper"), SubResource("move_air_punch"), SubResource("move_air_kick"), SubResource("move_air_special")])

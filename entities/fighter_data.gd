@@ -60,6 +60,16 @@ extends Resource
 @export var moves: Array[MoveData] = []
 
 
+## Deep copy for one fighter: the stats and every move are its own.
+func copy_for_fighter() -> FighterData:
+	var copy := duplicate() as FighterData
+	var own_moves: Array[MoveData] = []
+	for move in moves:
+		own_moves.append(move.duplicate() as MoveData)
+	copy.moves = own_moves
+	return copy
+
+
 func find_move(
 	button: MoveData.ButtonType,
 	direction: MoveData.DirectionModifier,
