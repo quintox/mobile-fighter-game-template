@@ -180,6 +180,8 @@ func _setup_state_machine() -> void:
 	attack.name = &"Attack"
 	var hitstun := FighterHitstunState.new()
 	hitstun.name = &"Hitstun"
+	var knockdown := FighterKnockdownState.new()
+	knockdown.name = &"Knockdown"
 	var ko := FighterKOState.new()
 	ko.name = &"KO"
 
@@ -190,6 +192,7 @@ func _setup_state_machine() -> void:
 	state_machine.add_child(blockstun)
 	state_machine.add_child(attack)
 	state_machine.add_child(hitstun)
+	state_machine.add_child(knockdown)
 	state_machine.add_child(ko)
 	state_machine.initial_state = idle
 	add_child(state_machine)
@@ -228,8 +231,13 @@ func is_defeated() -> bool:
 	return state_machine.current_state is FighterKOState
 
 
+## Knocked-down fighters cannot be hit until they finish getting up.
+func is_invulnerable() -> bool:
+	return state_machine.current_state is FighterKnockdownState
+
+
 func _on_hit_received(_hitbox: Hitbox, move: MoveData, attacker: Node) -> void:
-	if is_defeated():
+	if is_defeated() or is_invulnerable():
 		return
 
 	var push_dir := 1 if (attacker and attacker.global_position.x < global_position.x) else -1
@@ -258,6 +266,10 @@ func _on_hit_received(_hitbox: Hitbox, move: MoveData, attacker: Node) -> void:
 	if current_health <= 0:
 		state_machine.transition_to(&"KO", {"knockback": knockback})
 		defeated.emit(self)
+		return
+
+	if move.causes_knockdown:
+		state_machine.transition_to(&"Knockdown", {"knockback": knockback})
 		return
 
 	state_machine.transition_to(
@@ -300,6 +312,23 @@ func _build_default_fighter_data() -> FighterData:
 	kick.hitbox_size = Vector2(68.0, 36.0)
 	kick.knockback_velocity = Vector2(300.0, 0.0)
 
+	var sweep := MoveData.new()
+	sweep.move_id = &"sweep"
+	sweep.display_name = "Sweep"
+	sweep.button = MoveData.ButtonType.KICK
+	sweep.direction = MoveData.DirectionModifier.DOWN
+	sweep.startup_frames = 8
+	sweep.active_frames = 4
+	sweep.recovery_frames = 20
+	sweep.hit_level = MoveData.HitLevel.LOW
+	sweep.causes_knockdown = true
+	sweep.can_cancel_into_special = false
+	sweep.hitstop_frames = 8
+	sweep.damage = 70
+	sweep.hitbox_offset = Vector2(60.0, -14.0)
+	sweep.hitbox_size = Vector2(80.0, 24.0)
+	sweep.knockback_velocity = Vector2(160.0, -240.0)
+
 	var special := MoveData.new()
 	special.move_id = &"dash_upper"
 	special.display_name = "Rising Special"
@@ -315,5 +344,5 @@ func _build_default_fighter_data() -> FighterData:
 	special.hitbox_size = Vector2(64.0, 72.0)
 	special.knockback_velocity = Vector2(360.0, -180.0)
 
-	fallback.moves = [jab1, jab2, kick, special]
+	fallback.moves = [jab1, jab2, kick, sweep, special]
 	return fallback
