@@ -17,6 +17,7 @@ var current_super: int = 0
 var frame_count: int = 0
 var hitstop_remaining: int = 0
 var current_move_id: StringName = &""
+var is_crouching: bool = false
 
 var input_buffer: InputBuffer
 var state_machine: StateMachine
@@ -60,6 +61,22 @@ func set_facing(dir: int) -> void:
 	facing_direction = 1 if dir >= 0 else -1
 	if _facing_indicator:
 		_facing_indicator.position.x = 12.0 if facing_direction == 1 else -24.0
+
+
+func set_crouching(value: bool) -> void:
+	if is_crouching == value:
+		return
+	is_crouching = value
+	var size := data.crouching_hurtbox_size if value else data.standing_hurtbox_size
+	hurtbox.set_dimensions(size)
+	_body_visual.size = size
+	_body_visual.position = Vector2(-size.x * 0.5, -size.y)
+	_facing_indicator.position.y = -size.y + 14.0
+
+
+## Goes back to Crouch if down is held, else Idle. Use it when an action ends.
+func return_to_neutral() -> void:
+	state_machine.transition_to(&"Crouch" if input_buffer.is_holding_down() else &"Idle")
 
 
 func set_body_color(color: Color) -> void:
@@ -145,6 +162,8 @@ func _setup_state_machine() -> void:
 	idle.name = &"Idle"
 	var walk := FighterWalkState.new()
 	walk.name = &"Walk"
+	var crouch := FighterCrouchState.new()
+	crouch.name = &"Crouch"
 	var attack := FighterAttackState.new()
 	attack.name = &"Attack"
 	var hitstun := FighterHitstunState.new()
@@ -154,6 +173,7 @@ func _setup_state_machine() -> void:
 
 	state_machine.add_child(idle)
 	state_machine.add_child(walk)
+	state_machine.add_child(crouch)
 	state_machine.add_child(attack)
 	state_machine.add_child(hitstun)
 	state_machine.add_child(ko)

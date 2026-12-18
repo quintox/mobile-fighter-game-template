@@ -7,6 +7,7 @@ func enter(_msg: Dictionary = {}) -> void:
 	var fighter := actor as Fighter
 	if fighter:
 		fighter.velocity.x = 0.0
+		fighter.set_crouching(false)
 		fighter.set_body_color(Color(0.25, 0.65, 0.95))
 
 
@@ -17,6 +18,10 @@ func physics_update(delta: float) -> void:
 		return
 
 	if fighter.try_consume_buffered_attack():
+		return
+
+	if fighter.input_buffer.is_holding_down():
+		transition_to(&"Crouch")
 		return
 
 	var axis := fighter.input_buffer.get_horizontal_axis()
