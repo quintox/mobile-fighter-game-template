@@ -5,6 +5,8 @@ extends Resource
 
 enum ButtonType { PUNCH, KICK, SPECIAL }
 enum DirectionModifier { NEUTRAL, FORWARD, BACK, DOWN, UP }
+## HIGH: standing block only. MID: any block. LOW: crouching block only.
+enum HitLevel { HIGH, MID, LOW }
 
 @export var move_id: StringName = &""
 @export var display_name: String = ""
@@ -20,6 +22,7 @@ enum DirectionModifier { NEUTRAL, FORWARD, BACK, DOWN, UP }
 @export var blockstun_frames: int = 10
 
 @export_group("Combat Properties")
+@export var hit_level: HitLevel = HitLevel.MID
 @export var damage: int = 50
 @export var knockback_velocity: Vector2 = Vector2(180.0, 0.0)
 @export var super_gain_on_hit: int = 10
