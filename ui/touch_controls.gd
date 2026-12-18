@@ -1,7 +1,9 @@
 class_name TouchControls
 extends CanvasLayer
 
-## Procedural on-screen touch controls for mobile testing (Left/Right + P, K, SP).
+## Procedural on-screen touch controls for mobile testing (thumbstick + P, K, SP).
+
+var thumbstick: VirtualThumbstick
 
 
 func _ready() -> void:
@@ -10,21 +12,11 @@ func _ready() -> void:
 	var w := view_size.x
 	var h := view_size.y
 
-	# Left-side directional buttons anchored to bottom-left
-	_create_touch_button(
-		"LEFT",
-		"p1_left",
-		Vector2(56.0, h - 160.0),
-		Vector2(110.0, 110.0),
-		Color(0.2, 0.25, 0.3, 0.65)
-	)
-	_create_touch_button(
-		"RIGHT",
-		"p1_right",
-		Vector2(186.0, h - 160.0),
-		Vector2(110.0, 110.0),
-		Color(0.2, 0.25, 0.3, 0.65)
-	)
+	# Left-side virtual thumbstick anchored to bottom-left
+	thumbstick = VirtualThumbstick.new()
+	thumbstick.action_prefix = "p1_"
+	thumbstick.position = Vector2(60.0 + thumbstick.radius, h - 60.0 - thumbstick.radius)
+	add_child(thumbstick)
 
 	# Right-side 3-button arcade cluster anchored to bottom-right
 	_create_touch_button(
