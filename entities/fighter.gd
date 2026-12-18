@@ -88,6 +88,23 @@ func wants_to_jump() -> bool:
 	return is_on_floor() and input_buffer.is_holding_up()
 
 
+## FORWARD or BACK after a double-tap, else NEUTRAL. Consumes the double-tap.
+func wants_dash() -> MoveData.DirectionModifier:
+	return input_buffer.consume_double_tap(data.dash_input_window)
+
+
+## Starts a Dash or Backdash after a double-tap. Use it from grounded neutral states.
+func try_dash() -> bool:
+	match wants_dash():
+		MoveData.DirectionModifier.FORWARD:
+			state_machine.transition_to(&"Dash")
+			return true
+		MoveData.DirectionModifier.BACK:
+			state_machine.transition_to(&"Backdash")
+			return true
+	return false
+
+
 func wants_super_jump() -> bool:
 	return input_buffer.had_down_tap(data.super_jump_tap_max_frames, data.super_jump_input_window)
 
@@ -188,6 +205,10 @@ func _setup_state_machine() -> void:
 	crouch.name = &"Crouch"
 	var jump := FighterJumpState.new()
 	jump.name = &"Jump"
+	var dash := FighterDashState.new()
+	dash.name = &"Dash"
+	var backdash := FighterBackdashState.new()
+	backdash.name = &"Backdash"
 	var blockstun := FighterBlockstunState.new()
 	blockstun.name = &"Blockstun"
 	var attack := FighterAttackState.new()
@@ -203,6 +224,8 @@ func _setup_state_machine() -> void:
 	state_machine.add_child(walk)
 	state_machine.add_child(crouch)
 	state_machine.add_child(jump)
+	state_machine.add_child(dash)
+	state_machine.add_child(backdash)
 	state_machine.add_child(blockstun)
 	state_machine.add_child(attack)
 	state_machine.add_child(hitstun)
@@ -273,9 +296,13 @@ func is_defeated() -> bool:
 	return state_machine.current_state is FighterKOState
 
 
-## Knocked-down fighters cannot be hit until they finish getting up.
+## Knocked-down fighters cannot be hit until they finish getting up; a backdash
+## cannot be hit during its first frames.
 func is_invulnerable() -> bool:
-	return state_machine.current_state is FighterKnockdownState
+	var state := state_machine.current_state
+	if state is FighterBackdashState:
+		return (state as FighterBackdashState).is_invincible()
+	return state is FighterKnockdownState
 
 
 func _on_hit_received(_hitbox: Hitbox, move: MoveData, attacker: Node) -> void:

@@ -24,6 +24,9 @@ func physics_update(delta: float) -> void:
 		transition_to(&"Jump")
 		return
 
+	if fighter.try_dash():
+		return
+
 	if fighter.input_buffer.is_holding_down():
 		transition_to(&"Crouch")
 		return

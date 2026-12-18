@@ -2,7 +2,8 @@ class_name FighterJumpState
 extends State
 
 ## Pre-jump on the ground, then a fixed arc. A down tap just before up gives a super jump:
-## same height, more horizontal distance. The direction is read at take-off.
+## same height, more horizontal distance. A jump from a run ({"super": true}) is also a
+## super jump. The direction is read at take-off.
 ## One air attack per jump. With {"falling": true} the fighter is already airborne
 ## and its air attack is used up (after an air attack ends in the air).
 
@@ -31,7 +32,7 @@ func enter(_msg: Dictionary = {}) -> void:
 		return
 
 	# Decide now: the down tap must come right before up was pressed
-	is_super_jump = fighter.wants_super_jump()
+	is_super_jump = _msg.get("super", false) or fighter.wants_super_jump()
 	fighter.velocity.x = 0.0
 	fighter.set_crouching(false)
 	fighter.set_body_color(Color(0.95, 0.55, 0.85) if is_super_jump else Color(0.65, 0.45, 0.95))
