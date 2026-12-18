@@ -31,5 +31,9 @@ func set_dimensions(size: Vector2) -> void:
 		_shape.position = Vector2(0.0, -size.y * 0.5)
 
 
+func get_size() -> Vector2:
+	return _rect_shape.size if _rect_shape else Vector2.ZERO
+
+
 func receive_hit(hitbox: Hitbox, move: MoveData, attacker: Node) -> void:
 	hit_received.emit(hitbox, move, attacker)

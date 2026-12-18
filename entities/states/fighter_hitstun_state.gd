@@ -24,4 +24,4 @@ func physics_update(delta: float) -> void:
 
 	fighter.velocity.x = move_toward(fighter.velocity.x, 0.0, 25.0)
 	if elapsed_frames >= stun_duration:
-		transition_to(&"Idle")
+		fighter.return_to_neutral()

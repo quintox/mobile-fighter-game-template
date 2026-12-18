@@ -44,7 +44,7 @@ func physics_update(delta: float) -> void:
 		return
 
 	if elapsed_frames >= current_move.get_total_frames():
-		transition_to(&"Idle")
+		fighter.return_to_neutral()
 		return
 
 	super.physics_update(delta)
