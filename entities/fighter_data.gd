@@ -25,6 +25,21 @@ extends Resource
 @export var super_jump_input_window: int = 10
 @export var gravity: float = 1800.0
 
+@export_group("Dash")
+## Double-tap: the second press must come at most this many frames after the first release.
+@export var dash_input_window: int = 12
+## Run speed while forward is held after a forward double-tap.
+@export var run_speed: float = 440.0
+## Frames to stop after forward is released.
+@export var run_stop_frames: int = 6
+## Backdash: a short, low hop back.
+@export var backdash_speed: float = 330.0
+@export var backdash_jump_velocity: float = -300.0
+## Frames at the start of a backdash that cannot be hit.
+@export var backdash_invincible_frames: int = 6
+## Grounded frames after the backdash lands.
+@export var backdash_recovery_frames: int = 6
+
 @export_group("Knockdown")
 ## Frames lying on the ground after landing from a knockdown.
 @export var knockdown_frames: int = 30

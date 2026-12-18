@@ -5,6 +5,8 @@ extends RefCounted
 
 const BUFFER_WINDOW_FRAMES: int = 8
 const DIRECTION_THRESHOLD: float = 0.4
+## A double-tap counts only if its second press started at most this many frames ago.
+const DOUBLE_TAP_BUFFER_FRAMES: int = 4
 
 
 class BufferedAction:
@@ -30,6 +32,18 @@ var last_down_release_frame: int = -1000
 var last_down_hold_frames: int = 0
 var _queue: Array[BufferedAction] = []
 var _down_start_frame: int = -1
+## Double-tap tracking for FORWARD and BACK (facing-relative, diagonals excluded).
+var _held_horizontal := MoveData.DirectionModifier.NEUTRAL
+var _release_frame := {
+	MoveData.DirectionModifier.FORWARD: -1000, MoveData.DirectionModifier.BACK: -1000
+}
+var _press_frame := {
+	MoveData.DirectionModifier.FORWARD: -1000, MoveData.DirectionModifier.BACK: -1000
+}
+## Release frame before the latest press, per direction. -1000 once consumed.
+var _release_before_press := {
+	MoveData.DirectionModifier.FORWARD: -1000, MoveData.DirectionModifier.BACK: -1000
+}
 
 
 func _init(p_prefix: String = "p1_", p_poll_hardware: bool = true) -> void:
@@ -42,6 +56,7 @@ func update(frame: int, p_facing: int) -> void:
 	facing_direction = p_facing
 	_purge_expired()
 	_track_down_press()
+	_track_horizontal_taps()
 	if poll_hardware:
 		_poll_inputs()
 
@@ -149,6 +164,33 @@ func _track_down_press() -> void:
 		last_down_hold_frames = current_frame - _down_start_frame
 		last_down_release_frame = current_frame
 		_down_start_frame = -1
+
+
+## Returns FORWARD or BACK once after a double-tap (release, then press again within window
+## frames), else NEUTRAL. Works the same for a stick flick and for keys.
+func consume_double_tap(window: int) -> MoveData.DirectionModifier:
+	for dir in [MoveData.DirectionModifier.FORWARD, MoveData.DirectionModifier.BACK]:
+		var press: int = _press_frame[dir]
+		if current_frame - press > DOUBLE_TAP_BUFFER_FRAMES:
+			continue
+		if press - _release_before_press[dir] <= window:
+			_release_before_press[dir] = -1000
+			return dir
+	return MoveData.DirectionModifier.NEUTRAL
+
+
+func _track_horizontal_taps() -> void:
+	var dir := get_relative_direction()
+	if dir != MoveData.DirectionModifier.FORWARD and dir != MoveData.DirectionModifier.BACK:
+		dir = MoveData.DirectionModifier.NEUTRAL
+	if dir == _held_horizontal:
+		return
+	if _held_horizontal != MoveData.DirectionModifier.NEUTRAL:
+		_release_frame[_held_horizontal] = current_frame
+	if dir != MoveData.DirectionModifier.NEUTRAL:
+		_release_before_press[dir] = _release_frame[dir]
+		_press_frame[dir] = current_frame
+	_held_horizontal = dir
 
 
 func _purge_expired() -> void:
