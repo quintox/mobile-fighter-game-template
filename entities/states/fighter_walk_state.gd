@@ -19,6 +19,10 @@ func physics_update(delta: float) -> void:
 	if fighter.try_consume_buffered_attack():
 		return
 
+	if fighter.wants_to_jump():
+		transition_to(&"Jump")
+		return
+
 	if fighter.input_buffer.is_holding_down():
 		transition_to(&"Crouch")
 		return

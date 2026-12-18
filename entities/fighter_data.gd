@@ -12,6 +12,17 @@ extends Resource
 @export var walk_forward_speed: float = 240.0
 @export var walk_backward_speed: float = 190.0
 @export var jump_velocity: float = -620.0
+@export var jump_horizontal_speed: float = 260.0
+## Grounded frames before take-off.
+@export var prejump_frames: int = 4
+
+@export_group("Super Jump")
+## Horizontal distance of a super jump compared to a normal jump (1.6 = 60% more).
+@export var super_jump_distance_scale: float = 1.6
+## Super jump input: tap down for at most this many frames...
+@export var super_jump_tap_max_frames: int = 8
+## ...then press up within this many frames after down is released.
+@export var super_jump_input_window: int = 10
 @export var gravity: float = 1800.0
 
 @export_group("Hurtbox Dimensions")
