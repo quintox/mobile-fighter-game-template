@@ -5,6 +5,7 @@ extends SceneTree
 
 var _failures: int = 0
 
+
 func _init() -> void:
 	print("=== Running Mobile Fighter Core & Combat Tests ===")
 	_test_move_frame_calculations()
@@ -21,12 +22,14 @@ func _init() -> void:
 		print("PASS: All core combat schema, input buffer, and simulation tests passed.")
 		quit(0)
 
+
 func _assert_true(condition: bool, message: String) -> void:
 	if not condition:
 		printerr("  [FAIL] " + message)
 		_failures += 1
 	else:
 		print("  [OK]   " + message)
+
 
 func _test_move_frame_calculations() -> void:
 	var jab := MoveData.new()
@@ -35,11 +38,14 @@ func _test_move_frame_calculations() -> void:
 	jab.active_frames = 3
 	jab.recovery_frames = 8
 
-	_assert_true(jab.get_total_frames() == 15, "Total frames equals startup + active + recovery (15)")
+	_assert_true(
+		jab.get_total_frames() == 15, "Total frames equals startup + active + recovery (15)"
+	)
 	_assert_true(not jab.is_active_on_frame(3), "Frame 3 is still in startup")
 	_assert_true(jab.is_active_on_frame(4), "Frame 4 is active")
 	_assert_true(jab.is_active_on_frame(6), "Frame 6 is active")
 	_assert_true(not jab.is_active_on_frame(7), "Frame 7 has entered recovery")
+
 
 func _test_fighter_move_resolution_and_autocombo() -> void:
 	var jab1 := MoveData.new()
@@ -64,11 +70,17 @@ func _test_fighter_move_resolution_and_autocombo() -> void:
 	var first := fighter.find_move(MoveData.ButtonType.PUNCH, MoveData.DirectionModifier.NEUTRAL)
 	_assert_true(first != null and first.move_id == &"jab_1", "Neutral P resolves to jab_1")
 
-	var second := fighter.find_move(MoveData.ButtonType.PUNCH, MoveData.DirectionModifier.NEUTRAL, &"jab_1")
-	_assert_true(second != null and second.move_id == &"jab_2", "Follow-up P during jab_1 resolves auto-combo to jab_2")
+	var second := fighter.find_move(
+		MoveData.ButtonType.PUNCH, MoveData.DirectionModifier.NEUTRAL, &"jab_1"
+	)
+	_assert_true(
+		second != null and second.move_id == &"jab_2",
+		"Follow-up P during jab_1 resolves auto-combo to jab_2"
+	)
 
 	var sp := fighter.find_move(MoveData.ButtonType.SPECIAL, MoveData.DirectionModifier.FORWARD)
 	_assert_true(sp != null and sp.move_id == &"forward_sp", "Forward + SP resolves to forward_sp")
+
 
 func _test_input_buffer_window_expiration() -> void:
 	var buf := InputBuffer.new("p1_")
@@ -80,6 +92,7 @@ func _test_input_buffer_window_expiration() -> void:
 
 	buf.update(20, 1)
 	_assert_true(buf.peek_latest() == null, "Buffered Kick expires after 8-frame window")
+
 
 func _test_fighter_combat_hit_and_hitstun() -> void:
 	var p1 := Fighter.new()
@@ -104,14 +117,29 @@ func _test_fighter_combat_hit_and_hitstun() -> void:
 	for i in range(8):
 		await physics_frame
 
-	_assert_true(p1.state_machine.current_state.name == &"Attack", "P1 transitioned into Attack state on buffered Punch")
-	_assert_true(p2.current_health < initial_hp, "P2 took damage (%d -> %d) when P1 hitbox overlapped Hurtbox" % [initial_hp, p2.current_health])
-	_assert_true(p2.state_machine.current_state.name == &"Hitstun", "P2 transitioned into Hitstun state after taking hit")
-	_assert_true(p1.current_super > 0, "P1 gained Super meter (%d) on successful hit" % p1.current_super)
+	_assert_true(
+		p1.state_machine.current_state.name == &"Attack",
+		"P1 transitioned into Attack state on buffered Punch"
+	)
+	_assert_true(
+		p2.current_health < initial_hp,
+		(
+			"P2 took damage (%d -> %d) when P1 hitbox overlapped Hurtbox"
+			% [initial_hp, p2.current_health]
+		)
+	)
+	_assert_true(
+		p2.state_machine.current_state.name == &"Hitstun",
+		"P2 transitioned into Hitstun state after taking hit"
+	)
+	_assert_true(
+		p1.current_super > 0, "P1 gained Super meter (%d) on successful hit" % p1.current_super
+	)
 
 	p1.queue_free()
 	p2.queue_free()
 	await physics_frame
+
 
 func _test_fighters_stop_with_bodies_touching() -> void:
 	var floor_body := StaticBody2D.new()
@@ -146,13 +174,22 @@ func _test_fighters_stop_with_bodies_touching() -> void:
 	var body_width := p1.data.standing_hurtbox_size.x
 	var distance := absf(p2.global_position.x - p1.global_position.x)
 	_assert_true(p1.state_machine.current_state.name == &"Walk", "P1 is walking into P2")
-	_assert_true(distance >= body_width - 0.5, "Fighters stop with bodies touching, not overlapping (distance %.1f, body width %.1f)" % [distance, body_width])
-	_assert_true(distance <= body_width + 1.0, "Fighters reached contact (distance %.1f)" % distance)
+	_assert_true(
+		distance >= body_width - 0.5,
+		(
+			"Fighters stop with bodies touching, not overlapping (distance %.1f, body width %.1f)"
+			% [distance, body_width]
+		)
+	)
+	_assert_true(
+		distance <= body_width + 1.0, "Fighters reached contact (distance %.1f)" % distance
+	)
 
 	p1.queue_free()
 	p2.queue_free()
 	floor_body.queue_free()
 	await physics_frame
+
 
 func _test_defeated_fighter_stays_knocked_out() -> void:
 	var p1 := Fighter.new()
@@ -180,14 +217,20 @@ func _test_defeated_fighter_stays_knocked_out() -> void:
 		await physics_frame
 
 	_assert_true(p2.current_health == 0, "P2 reached 0 HP from the lethal jab")
-	_assert_true(p2.state_machine.current_state.name == &"KO", "P2 entered KO state at 0 HP (state %s)" % p2.state_machine.current_state.name)
+	_assert_true(
+		p2.state_machine.current_state.name == &"KO",
+		"P2 entered KO state at 0 HP (state %s)" % p2.state_machine.current_state.name
+	)
 	_assert_true(ko_events[0] == 1, "defeated emitted once on K.O.")
 
 	# Extra hits after the K.O. are ignored
 	var jab := p1.data.get_move_by_id(&"jab_1")
 	for i in range(3):
 		p2.hurtbox.receive_hit(p1.hitbox, jab, p1)
-	_assert_true(ko_events[0] == 1, "Extra hits after K.O. do not emit defeated again (emits %d)" % ko_events[0])
+	_assert_true(
+		ko_events[0] == 1,
+		"Extra hits after K.O. do not emit defeated again (emits %d)" % ko_events[0]
+	)
 	_assert_true(p2.current_health == 0, "Extra hits after K.O. do not change HP")
 	_assert_true(not p2.hurtbox.monitorable, "P2 hurtbox is disabled after K.O.")
 
@@ -197,7 +240,13 @@ func _test_defeated_fighter_stays_knocked_out() -> void:
 	p2.input_buffer.record_action(MoveData.ButtonType.PUNCH, MoveData.DirectionModifier.NEUTRAL)
 	for i in range(4):
 		await physics_frame
-	_assert_true(p2.state_machine.current_state.name == &"KO", "P2 stays in KO and ignores input 40+ frames later (state %s)" % p2.state_machine.current_state.name)
+	_assert_true(
+		p2.state_machine.current_state.name == &"KO",
+		(
+			"P2 stays in KO and ignores input 40+ frames later (state %s)"
+			% p2.state_machine.current_state.name
+		)
+	)
 
 	p1.queue_free()
 	p2.queue_free()

@@ -54,15 +54,20 @@ To report a bug or propose a feature, [open an issue](https://github.com/quintox
 
 ### Requirements
 * [Godot 4.8](https://godotengine.org/download)
+* [uv](https://docs.astral.sh/uv/) (for lint and format; installs [gdtoolkit](https://github.com/Scony/godot-gdscript-toolkit) on first use)
 
 ### Run the training arena
 Open the project in Godot and run it. The main scene is `scenes/training_stage.tscn`.
 
-### Run the tests headless
+### Make targets
 ```bash
-godot --headless --import
-godot --headless -s res://tests/test_runner.gd
+make tests          # import the project and run the headless test suite
+make lint           # format-check, then gdlint all tracked .gd files
+make format         # gdformat all tracked .gd files
+make format-check   # fail if any file needs formatting
+make android-build  # debug APK to build/ (needs an "Android" preset in export_presets.cfg)
 ```
+Set `GODOT=/path/to/godot` if Godot is not on your `PATH`.
 
 ## License
 

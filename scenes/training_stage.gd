@@ -12,6 +12,7 @@ var p2: Fighter
 var hud: MatchHUD
 var _round_over: bool = false
 
+
 func _ready() -> void:
 	_build_arena_geometry()
 
@@ -41,6 +42,7 @@ func _ready() -> void:
 	p1.defeated.connect(_on_fighter_defeated)
 	p2.defeated.connect(_on_fighter_defeated)
 
+
 func _physics_process(_delta: float) -> void:
 	if not p1 or not p2:
 		return
@@ -54,6 +56,7 @@ func _physics_process(_delta: float) -> void:
 	# Clamp both fighters within stage walls
 	p1.global_position.x = clampf(p1.global_position.x, LEFT_WALL_X, RIGHT_WALL_X)
 	p2.global_position.x = clampf(p2.global_position.x, LEFT_WALL_X, RIGHT_WALL_X)
+
 
 func _build_arena_geometry() -> void:
 	var bg := ColorRect.new()
@@ -76,6 +79,7 @@ func _build_arena_geometry() -> void:
 	floor_shape.shape = rect
 	floor_body.add_child(floor_shape)
 	add_child(floor_body)
+
 
 func _on_fighter_defeated(loser: Fighter) -> void:
 	if _round_over:

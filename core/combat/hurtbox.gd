@@ -10,6 +10,7 @@ signal hit_received(hitbox: Hitbox, move: MoveData, attacker: Node)
 var _shape: CollisionShape2D
 var _rect_shape: RectangleShape2D
 
+
 func _ready() -> void:
 	collision_layer = 2
 	collision_mask = 0
@@ -23,10 +24,12 @@ func _ready() -> void:
 	_shape.position = Vector2(0.0, -55.0)
 	add_child(_shape)
 
+
 func set_dimensions(size: Vector2) -> void:
 	if _rect_shape:
 		_rect_shape.size = size
 		_shape.position = Vector2(0.0, -size.y * 0.5)
+
 
 func receive_hit(hitbox: Hitbox, move: MoveData, attacker: Node) -> void:
 	hit_received.emit(hitbox, move, attacker)

@@ -13,6 +13,7 @@ var _rect_shape: RectangleShape2D
 var _visual_debug: ColorRect
 var _already_hit: Array[Node] = []
 
+
 func _ready() -> void:
 	collision_layer = 0
 	collision_mask = 2
@@ -31,6 +32,7 @@ func _ready() -> void:
 
 	area_entered.connect(_on_area_entered)
 
+
 func activate(move: MoveData, facing_direction: int) -> void:
 	active_move = move
 	_already_hit.clear()
@@ -45,11 +47,13 @@ func activate(move: MoveData, facing_direction: int) -> void:
 
 	monitoring = true
 
+
 func deactivate() -> void:
 	monitoring = false
 	active_move = null
 	_already_hit.clear()
 	_visual_debug.visible = false
+
 
 func _on_area_entered(area: Area2D) -> void:
 	if not monitoring or active_move == null:

@@ -4,6 +4,7 @@ extends State
 var current_move: MoveData
 var has_connected: bool = false
 
+
 func enter(msg: Dictionary = {}) -> void:
 	super.enter(msg)
 	has_connected = false
@@ -17,11 +18,13 @@ func enter(msg: Dictionary = {}) -> void:
 	fighter.current_move_id = current_move.move_id
 	fighter.set_body_color(Color(0.95, 0.75, 0.2))
 
+
 func exit() -> void:
 	var fighter := actor as Fighter
 	if fighter:
 		fighter.hitbox.deactivate()
 		fighter.current_move_id = &""
+
 
 func physics_update(delta: float) -> void:
 	var fighter := actor as Fighter

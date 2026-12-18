@@ -1,11 +1,13 @@
 class_name FighterWalkState
 extends State
 
+
 func enter(_msg: Dictionary = {}) -> void:
 	super.enter(_msg)
 	var fighter := actor as Fighter
 	if fighter:
 		fighter.set_body_color(Color(0.2, 0.8, 0.7))
+
 
 func physics_update(delta: float) -> void:
 	super.physics_update(delta)
