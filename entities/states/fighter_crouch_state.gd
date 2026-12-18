@@ -27,5 +27,9 @@ func physics_update(delta: float) -> void:
 	if fighter.input_buffer.is_holding_down():
 		return
 
+	if fighter.wants_to_jump():
+		transition_to(&"Jump")
+		return
+
 	var axis := fighter.input_buffer.get_horizontal_axis()
 	transition_to(&"Walk" if absf(axis) > 0.1 else &"Idle")

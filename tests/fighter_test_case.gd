@@ -43,6 +43,12 @@ func spawn_fighter(prefix: String, pos: Vector2, facing: int) -> Fighter:
 	return fighter
 
 
+## Runs exactly n physics frames. GUT's wait_physics_frames(n) runs n + 1.
+func advance_frames(n: int) -> void:
+	for i in range(n):
+		await get_tree().physics_frame
+
+
 func press(fighter: Fighter, button: MoveData.ButtonType) -> void:
 	fighter.input_buffer.record_action(button, MoveData.DirectionModifier.NEUTRAL)
 

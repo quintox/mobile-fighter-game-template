@@ -74,6 +74,14 @@ func set_crouching(value: bool) -> void:
 	_facing_indicator.position.y = -size.y + 14.0
 
 
+func wants_to_jump() -> bool:
+	return is_on_floor() and input_buffer.is_holding_up()
+
+
+func wants_super_jump() -> bool:
+	return input_buffer.had_down_tap(data.super_jump_tap_max_frames, data.super_jump_input_window)
+
+
 ## Goes back to Crouch if down is held, else Idle. Use it when an action ends.
 func return_to_neutral() -> void:
 	state_machine.transition_to(&"Crouch" if input_buffer.is_holding_down() else &"Idle")
@@ -164,6 +172,8 @@ func _setup_state_machine() -> void:
 	walk.name = &"Walk"
 	var crouch := FighterCrouchState.new()
 	crouch.name = &"Crouch"
+	var jump := FighterJumpState.new()
+	jump.name = &"Jump"
 	var attack := FighterAttackState.new()
 	attack.name = &"Attack"
 	var hitstun := FighterHitstunState.new()
@@ -174,6 +184,7 @@ func _setup_state_machine() -> void:
 	state_machine.add_child(idle)
 	state_machine.add_child(walk)
 	state_machine.add_child(crouch)
+	state_machine.add_child(jump)
 	state_machine.add_child(attack)
 	state_machine.add_child(hitstun)
 	state_machine.add_child(ko)
