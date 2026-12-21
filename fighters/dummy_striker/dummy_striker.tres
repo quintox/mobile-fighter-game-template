@@ -207,6 +207,7 @@ pose = &"air_special"
 script = ExtResource("2_fighter")
 fighter_id = &"dummy_striker"
 display_name = "Dummy Striker"
+body_scale = 1.8
 max_health = 1000
 max_super = 100
 walk_forward_speed = 240.0

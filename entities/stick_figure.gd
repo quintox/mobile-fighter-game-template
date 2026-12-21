@@ -7,6 +7,9 @@ extends Node2D
 const HEAD_RADIUS: float = 12.0
 const LINE_WIDTH: float = 5.0
 const DEFAULT_POSE: StringName = &"idle"
+## Base pose heights, before size_scale.
+const STANDING_HEIGHT: float = 110.0
+const CROUCH_HEIGHT: float = 70.0
 ## Poses at crouch height (70 px). All others fit the standing height (110 px).
 const LOW_POSES: Array[StringName] = [
 	&"crouch", &"crouch_block", &"sweep", &"getup", &"knockdown", &"ko"
@@ -304,6 +307,12 @@ var color: Color = Color.WHITE:
 		color = value
 		queue_redraw()
 
+## Draws the poses this many times their base size.
+var size_scale: float = 1.0:
+	set(value):
+		size_scale = value
+		queue_redraw()
+
 var pose: StringName = DEFAULT_POSE:
 	set(value):
 		pose = value if POSES.has(value) else DEFAULT_POSE
@@ -324,6 +333,7 @@ static func joints_of(pose_name: StringName) -> Dictionary:
 
 
 func _draw() -> void:
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * size_scale)
 	var j := get_joints()
 	_limb(j, [&"neck", &"hip"])
 	_limb(j, [&"neck", &"back_elbow", &"back_hand"])

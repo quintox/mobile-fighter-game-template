@@ -6,6 +6,14 @@ extends Resource
 @export var fighter_id: StringName = &"dummy_striker"
 @export var display_name: String = "Dummy Striker"
 
+@export_group("Body")
+## Fighter size compared to the base size, a 110 px tall stick figure. Give every size in this
+## file for the base size: copy_for_fighter() multiplies the body, boxes, jumps and launches by
+## it. Walk, run and dash speeds are not scaled.
+@export var body_scale: float = 1.0
+## body_scale already applied to the sizes of this copy (1.0 for data loaded from a file).
+@export_storage var applied_scale: float = 1.0
+
 @export_group("Base Stats")
 @export var max_health: int = 1000
 @export var max_super: int = 100
@@ -60,12 +68,28 @@ extends Resource
 @export var moves: Array[MoveData] = []
 
 
-## Deep copy for one fighter: the stats and every move are its own.
+## Deep copy for one fighter: the stats and every move are its own, sized by body_scale.
 func copy_for_fighter() -> FighterData:
 	var copy := duplicate() as FighterData
+	# Scale only what is not scaled yet, so a copy of a copy keeps its size
+	var factor := body_scale / applied_scale
+	copy.applied_scale = body_scale
+	copy.standing_hurtbox_size *= factor
+	copy.crouching_hurtbox_size *= factor
+	copy.pushbox_size *= factor
+	copy.air_pushbox_lift *= factor
+	# Jumps and gravity together: same air time, arcs scaled to the body
+	copy.jump_velocity *= factor
+	copy.jump_horizontal_speed *= factor
+	copy.backdash_jump_velocity *= factor
+	copy.gravity *= factor
 	var own_moves: Array[MoveData] = []
 	for move in moves:
-		own_moves.append(move.duplicate() as MoveData)
+		var own := move.duplicate() as MoveData
+		own.hitbox_offset *= factor
+		own.hitbox_size *= factor
+		own.knockback_velocity.y *= factor
+		own_moves.append(own)
 	copy.moves = own_moves
 	return copy
 

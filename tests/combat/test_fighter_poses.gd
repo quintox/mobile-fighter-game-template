@@ -17,6 +17,10 @@ func test_fighter_is_drawn_as_a_stick_figure() -> void:
 	assert_eq(p1.figure.color, p1.idle_color, "Idle color")
 
 
+func test_figure_is_drawn_at_the_body_scale() -> void:
+	assert_eq(p1.figure.size_scale, p1.data.body_scale)
+
+
 func test_figure_mirrors_with_facing() -> void:
 	await advance_frames(2)
 	assert_eq(p1.figure.scale.x, 1.0, "P1 faces right")
@@ -32,7 +36,7 @@ func test_crouch_pose() -> void:
 
 
 func test_jump_squats_then_tucks() -> void:
-	p2.position.x = 900.0
+	p2.position.x = px(900.0)
 	await advance_frames(2)
 	p1.input_buffer.virtual_axis = Vector2(0.0, -1.0)
 	await advance_frames(2)

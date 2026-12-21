@@ -3,7 +3,7 @@ extends FighterTestCase
 
 func test_fighters_stop_with_bodies_touching() -> void:
 	assert_not_null(arena_floor)
-	p2.position.x = 300.0
+	p2.position.x = px(300.0)
 	await wait_physics_frames(1)
 
 	# Walk P1 forward into the standing P2 for 1 second

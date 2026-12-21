@@ -1,7 +1,7 @@
 extends GutTest
 
-const STANDING_HEIGHT := 110.0
-const CROUCH_HEIGHT := 70.0
+const STANDING_HEIGHT := StickFigure.STANDING_HEIGHT
+const CROUCH_HEIGHT := StickFigure.CROUCH_HEIGHT
 
 
 func test_every_pose_has_all_joints() -> void:
