@@ -44,6 +44,9 @@ var _press_frame := {
 var _release_before_press := {
 	MoveData.DirectionModifier.FORWARD: -1000, MoveData.DirectionModifier.BACK: -1000
 }
+## Last <prefix>dash_left/right press (a touch flick): screen side (-1 or 1) and frame.
+var _dash_press_side: int = 0
+var _dash_press_frame: int = -1000
 
 
 func _init(p_prefix: String = "p1_", p_poll_hardware: bool = true) -> void:
@@ -59,6 +62,7 @@ func update(frame: int, p_facing: int) -> void:
 	_track_horizontal_taps()
 	if poll_hardware:
 		_poll_inputs()
+		_poll_dash_actions()
 
 
 func record_action(
@@ -151,6 +155,14 @@ func _poll_inputs() -> void:
 		record_action(MoveData.ButtonType.SPECIAL, dir)
 
 
+func _poll_dash_actions() -> void:
+	for side in [-1, 1]:
+		var action := player_prefix + ("dash_right" if side == 1 else "dash_left")
+		if InputMap.has_action(action) and Input.is_action_just_pressed(action):
+			_dash_press_side = side
+			_dash_press_frame = current_frame
+
+
 ## True if down was pressed for at most max_hold frames and released at most window frames ago.
 func had_down_tap(max_hold: int, window: int) -> bool:
 	return last_down_hold_frames <= max_hold and current_frame - last_down_release_frame <= window
@@ -167,8 +179,13 @@ func _track_down_press() -> void:
 
 
 ## Returns FORWARD or BACK once after a double-tap (release, then press again within window
-## frames), else NEUTRAL. Works the same for a stick flick and for keys.
+## frames), else NEUTRAL. Works the same for a stick flick and for keys. A press of
+## <prefix>dash_left/right (a touch flick) also counts.
 func consume_double_tap(window: int) -> MoveData.DirectionModifier:
+	if _dash_press_side != 0 and current_frame - _dash_press_frame <= DOUBLE_TAP_BUFFER_FRAMES:
+		var forward := _dash_press_side == facing_direction
+		_dash_press_side = 0
+		return MoveData.DirectionModifier.FORWARD if forward else MoveData.DirectionModifier.BACK
 	for dir in [MoveData.DirectionModifier.FORWARD, MoveData.DirectionModifier.BACK]:
 		var press: int = _press_frame[dir]
 		if current_frame - press > DOUBLE_TAP_BUFFER_FRAMES:
