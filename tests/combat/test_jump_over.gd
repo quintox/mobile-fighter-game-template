@@ -82,6 +82,40 @@ func test_does_not_turn_in_the_air_after_an_air_attack() -> void:
 	assert_eq(p1.facing_direction, -1, "Turns around once it lands")
 
 
+func test_air_attack_landing_in_crouch_turns_around() -> void:
+	await advance_frames(2)
+	p1.input_buffer.virtual_axis = UP_FORWARD
+	await advance_frames(p1.data.prejump_frames + 2)
+	p1.input_buffer.virtual_axis = Vector2(0.0, 1.0)
+	press(p1, MoveData.ButtonType.KICK)
+	for i in range(90):
+		await advance_frames(1)
+		if state_of(p1) == &"Crouch":
+			break
+	await advance_frames(1)
+
+	assert_eq(state_of(p1), &"Crouch", "Landed holding down")
+	assert_gt(p1.global_position.x, p2.global_position.x, "P1 crossed over")
+	assert_eq(p1.facing_direction, -1, "Faces P2 while crouching")
+
+
+func test_crouching_fighter_turns_when_jumped_over() -> void:
+	p2.input_buffer.virtual_axis = Vector2(0.0, 1.0)
+	await advance_frames(2)
+	assert_eq(state_of(p2), &"Crouch")
+	p1.input_buffer.virtual_axis = UP_FORWARD
+	await advance_frames(p1.data.prejump_frames + 2)
+	p1.input_buffer.virtual_axis = Vector2.ZERO
+	for i in range(90):
+		await advance_frames(1)
+		if state_of(p1) == &"Idle":
+			break
+
+	assert_gt(p1.global_position.x, p2.global_position.x, "P1 crossed over")
+	assert_eq(state_of(p2), &"Crouch", "P2 still crouching")
+	assert_eq(p2.facing_direction, 1, "P2 turned to face P1")
+
+
 func test_blocked_corner_jump_does_not_turn_around() -> void:
 	_spawn_wall_behind_p2(20.0)
 	p1.position.x = px(100.0)
