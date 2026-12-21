@@ -89,13 +89,13 @@ func set_facing(dir: int) -> void:
 		figure.scale.x = facing_direction
 
 
-## Idle and Walk always turn to face the opponent; a jump turns once it has crossed
+## Idle, Walk and Crouch always turn to face the opponent; a jump turns once it has crossed
 ## over, but not after an air attack.
 func can_turn_around() -> bool:
 	var state := state_machine.current_state
 	if state is FighterJumpState:
 		return not (state as FighterJumpState).has_attacked
-	return state.name in [&"Idle", &"Walk"]
+	return state.name in [&"Idle", &"Walk", &"Crouch"]
 
 
 func _face_opponent() -> void:
