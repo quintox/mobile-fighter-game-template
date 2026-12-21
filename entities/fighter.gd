@@ -217,6 +217,7 @@ func try_consume_buffered_attack(active_move: MoveData = null, airborne: bool = 
 func _setup_visuals() -> void:
 	figure = StickFigure.new()
 	figure.color = idle_color
+	figure.size_scale = data.body_scale
 	figure.scale.x = facing_direction
 	add_child(figure)
 

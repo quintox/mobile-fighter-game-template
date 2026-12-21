@@ -9,7 +9,7 @@ func before_each() -> void:
 	super.before_each()
 	assert_not_null(arena_floor)
 	assert_not_null(p1)
-	p2.position.x = 900.0
+	p2.position.x = px(900.0)
 
 
 func test_double_tap_forward_runs_while_held() -> void:
@@ -83,7 +83,7 @@ func test_double_tap_back_is_a_short_low_hop() -> void:
 
 	assert_lt(p1.global_position.x, start.x - 60.0, "Gains distance")
 	assert_lt(peak, start.y - 5.0, "Leaves the ground")
-	assert_gt(peak, start.y - 40.0, "Stays low")
+	assert_gt(peak, start.y - px(40.0), "Stays low")
 	assert_eq(state_of(p1), &"Backdash", "Landing recovery")
 
 	await advance_frames(p1.data.backdash_recovery_frames)
@@ -91,7 +91,7 @@ func test_double_tap_back_is_a_short_low_hop() -> void:
 
 
 func test_backdash_start_cannot_be_hit() -> void:
-	p2.position.x = 250.0
+	p2.position.x = px(250.0)
 	await _double_tap(BACK)
 	var hp := p1.current_health
 	var jab := p2.data.get_move_by_id(&"jab_1")
@@ -106,7 +106,7 @@ func test_backdash_start_cannot_be_hit() -> void:
 
 
 func test_backdash_cannot_block() -> void:
-	p2.position.x = 250.0
+	p2.position.x = px(250.0)
 	await _double_tap(BACK)
 	p1.input_buffer.virtual_axis = BACK
 	await advance_frames(p1.data.backdash_invincible_frames)

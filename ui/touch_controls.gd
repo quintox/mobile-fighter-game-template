@@ -3,13 +3,13 @@ extends CanvasLayer
 
 ## Procedural on-screen touch controls for mobile testing (thumbstick + P, K, SP).
 
-const BUTTON_RADIUS := 52.0
+const BUTTON_RADIUS := 62.0
 ## Center of the button triangle, measured from the bottom-right corner.
-const CLUSTER_MARGIN := Vector2(200.0, 185.0)
+const CLUSTER_MARGIN := Vector2(230.0, 210.0)
 ## Offsets from the cluster center: SP at the top, P bottom-left, K bottom-right.
-const SP_OFFSET := Vector2(0.0, -62.0)
-const P_OFFSET := Vector2(-66.0, 52.0)
-const K_OFFSET := Vector2(66.0, 52.0)
+const SP_OFFSET := Vector2(0.0, -78.0)
+const P_OFFSET := Vector2(-82.0, 65.0)
+const K_OFFSET := Vector2(82.0, 65.0)
 
 var thumbstick: VirtualThumbstick
 var punch_button: VirtualButton

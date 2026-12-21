@@ -45,7 +45,7 @@ func test_special_in_the_air_is_air_special() -> void:
 
 
 func test_air_attack_keeps_the_jump_arc() -> void:
-	p2.position.x = 900.0
+	p2.position.x = px(900.0)
 	await advance_frames(2)
 	_jump(UP_FORWARD)
 	await advance_frames(p1.data.prejump_frames + 3)

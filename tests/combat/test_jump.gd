@@ -11,7 +11,7 @@ func before_each() -> void:
 	# Spawn P1 now: a fighter is not on the floor during its first physics frame
 	assert_not_null(p1)
 	# Keep P2 far away so its pushbox does not block horizontal jumps
-	p2.position.x = 900.0
+	p2.position.x = px(900.0)
 
 
 func test_up_enters_jump_and_stays_grounded_during_prejump() -> void:
@@ -83,8 +83,12 @@ func test_down_tap_then_up_forward_is_super_jump() -> void:
 
 
 func test_super_jump_goes_further_at_same_height() -> void:
+	# Start both jumps at the same place, so the second one stays on the floor
+	p1.position.x = px(100.0)
 	await advance_frames(2)
 	var normal := await _jump_and_land(false)
+	p1.position.x = px(100.0)
+	await advance_frames(2)
 	var super_jump := await _jump_and_land(true)
 
 	var scale := p1.data.super_jump_distance_scale
@@ -124,7 +128,7 @@ func test_landing_while_holding_down_crouches() -> void:
 
 
 func test_no_jump_without_floor() -> void:
-	var falling := spawn_fighter("p1_", Vector2(200.0, -500.0), 1)
+	var falling := spawn_fighter("p1_", Vector2(px(200.0), -500.0), 1)
 	falling.input_buffer.virtual_axis = UP
 	await advance_frames(3)
 

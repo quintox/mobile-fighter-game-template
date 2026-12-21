@@ -19,9 +19,9 @@ func test_normal_jump_from_contact_crosses_over() -> void:
 	_assert_apart_on_floor()
 
 
-## 155 px apart: only the raised air pushbox lets this jump clear P2.
+## 155 base px apart: only the raised air pushbox lets this jump clear P2.
 func test_normal_jump_from_far_crosses_over() -> void:
-	p1.position.x = 95.0
+	p1.position.x = px(95.0)
 	await advance_frames(2)
 	await _jump_and_land(false)
 
@@ -30,7 +30,7 @@ func test_normal_jump_from_far_crosses_over() -> void:
 
 
 func test_super_jump_crosses_over() -> void:
-	p1.position.x = 120.0
+	p1.position.x = px(120.0)
 	await advance_frames(2)
 	await _jump_and_land(true)
 
@@ -41,27 +41,27 @@ func test_super_jump_crosses_over() -> void:
 func test_no_cross_over_a_fighter_flush_in_the_corner() -> void:
 	await _jump_at_cornered_p2(0.0, false)
 	assert_lt(p1.global_position.x, p2.global_position.x, "P1 lands in front")
-	assert_almost_eq(p2.global_position.x, 250.0, 0.5, "P2 keeps the corner")
+	assert_almost_eq(p2.global_position.x, px(250.0), 0.5, "P2 keeps the corner")
 	_assert_apart_on_floor()
 
 
 func test_super_jump_does_not_cross_into_the_corner() -> void:
 	await _jump_at_cornered_p2(0.0, true)
 	assert_lt(p1.global_position.x, p2.global_position.x, "P1 lands in front")
-	assert_almost_eq(p2.global_position.x, 250.0, 0.5, "P2 keeps the corner")
+	assert_almost_eq(p2.global_position.x, px(250.0), 0.5, "P2 keeps the corner")
 
 
 func test_no_cross_when_the_gap_behind_is_too_small() -> void:
 	await _jump_at_cornered_p2(20.0, false)
 	assert_lt(p1.global_position.x, p2.global_position.x, "P1 lands in front")
-	assert_almost_eq(p2.global_position.x, 250.0, 0.5, "P2 is not pushed out of the corner")
+	assert_almost_eq(p2.global_position.x, px(250.0), 0.5, "P2 is not pushed out of the corner")
 	_assert_apart_on_floor()
 
 
 func test_cross_when_there_is_room_behind() -> void:
 	await _jump_at_cornered_p2(60.0, false)
 	assert_gt(p1.global_position.x, p2.global_position.x, "P1 lands behind P2")
-	assert_almost_eq(p2.global_position.x, 250.0, 0.5, "P2 does not move")
+	assert_almost_eq(p2.global_position.x, px(250.0), 0.5, "P2 does not move")
 	_assert_apart_on_floor()
 
 
@@ -83,8 +83,8 @@ func test_does_not_turn_in_the_air_after_an_air_attack() -> void:
 
 
 func test_blocked_corner_jump_does_not_turn_around() -> void:
-	spawn_wall(274.0 + 20.0, 1)
-	p1.position.x = 100.0
+	_spawn_wall_behind_p2(20.0)
+	p1.position.x = px(100.0)
 	await advance_frames(2)
 	var turned := await _jump_over_and_watch_facing(false)
 
@@ -105,7 +105,7 @@ func test_jumping_fighter_never_stands_on_the_opponent() -> void:
 
 
 func test_landing_on_top_pushes_fighters_apart() -> void:
-	var falling := spawn_fighter("p3_", Vector2(260.0, 150.0), 1)
+	var falling := spawn_fighter("p3_", Vector2(px(260.0), FLOOR_Y - px(150.0)), 1)
 	for i in range(60):
 		await advance_frames(1)
 		if falling.is_on_floor():
@@ -139,7 +139,7 @@ func test_walking_still_cannot_pass() -> void:
 
 
 func test_running_still_cannot_pass() -> void:
-	p1.position.x = 100.0
+	p1.position.x = px(100.0)
 	await advance_frames(2)
 	for axis in [Vector2(1.0, 0.0), Vector2.ZERO, Vector2(1.0, 0.0)]:
 		p1.input_buffer.virtual_axis = axis
@@ -149,12 +149,17 @@ func test_running_still_cannot_pass() -> void:
 	assert_lt(p1.global_position.x, p2.global_position.x, "P1 stays in front")
 
 
-## P2 at x 250 with gap px between its back and a wall; P1 jumps at it from 150 px away.
+## P2 at x 250 with a gap between its back and a wall; P1 jumps at it from 150 base px away.
 func _jump_at_cornered_p2(gap: float, super_jump: bool) -> void:
-	spawn_wall(274.0 + gap, 1)
-	p1.position.x = 100.0
+	_spawn_wall_behind_p2(gap)
+	p1.position.x = px(100.0)
 	await advance_frames(2)
 	await _jump_and_land(super_jump)
+
+
+## Wall a base-size gap behind P2's back.
+func _spawn_wall_behind_p2(gap: float) -> void:
+	spawn_wall(p2.position.x + p2.data.pushbox_size.x * 0.5 + px(gap), 1)
 
 
 ## Forward jump from where P1 stands; returns true if P1 faced left while airborne.

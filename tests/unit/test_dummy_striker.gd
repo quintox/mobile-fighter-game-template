@@ -21,6 +21,19 @@ func test_file_holds_the_reference_fighter() -> void:
 	assert_eq(data.standing_hurtbox_size, Vector2(48.0, 110.0))
 
 
+func test_file_hurtboxes_match_the_base_figure() -> void:
+	var data := load(PATH) as FighterData
+	assert_eq(data.standing_hurtbox_size.y, StickFigure.STANDING_HEIGHT, "Standing height")
+	assert_eq(data.crouching_hurtbox_size.y, StickFigure.CROUCH_HEIGHT, "Crouching height")
+
+
+func test_fighter_hurtboxes_match_its_drawn_figure() -> void:
+	var standing := StickFigure.STANDING_HEIGHT * p1.figure.size_scale
+	var crouching := StickFigure.CROUCH_HEIGHT * p1.figure.size_scale
+	assert_almost_eq(p1.data.standing_hurtbox_size.y, standing, 0.01, "Standing height")
+	assert_almost_eq(p1.data.crouching_hurtbox_size.y, crouching, 0.01, "Crouching height")
+
+
 func test_file_holds_every_move_with_frame_and_hitbox_data() -> void:
 	var data := load(PATH) as FighterData
 	var ids := []
