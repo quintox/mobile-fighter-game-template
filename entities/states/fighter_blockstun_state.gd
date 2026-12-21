@@ -16,6 +16,7 @@ func enter(msg: Dictionary = {}) -> void:
 		fighter.velocity.x = msg.get("pushback", 0.0)
 		fighter.set_crouching(msg.get("crouching", false))
 		fighter.set_body_color(Color(0.55, 0.6, 0.7))
+		fighter.set_pose(&"crouch_block" if fighter.is_crouching else &"block")
 
 
 func physics_update(delta: float) -> void:
@@ -26,5 +27,6 @@ func physics_update(delta: float) -> void:
 
 	fighter.velocity.x = move_toward(fighter.velocity.x, 0.0, Fighter.PUSHBACK_DECEL)
 	fighter.set_crouching(fighter.input_buffer.is_holding_down())
+	fighter.set_pose(&"crouch_block" if fighter.is_crouching else &"block")
 	if elapsed_frames >= stun_duration:
 		fighter.return_to_neutral()

@@ -8,7 +8,8 @@ func enter(_msg: Dictionary = {}) -> void:
 	if fighter:
 		fighter.velocity.x = 0.0
 		fighter.set_crouching(false)
-		fighter.set_body_color(Color(0.25, 0.65, 0.95))
+		fighter.set_body_color(fighter.idle_color)
+		fighter.set_pose(&"idle")
 
 
 func physics_update(delta: float) -> void:

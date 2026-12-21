@@ -20,6 +20,8 @@ const PUSHBACK_DECEL: float = 25.0
 @export var player_prefix: String = "p1_"
 @export var is_ai_controlled: bool = false
 @export var facing_direction: int = 1  # 1 = right, -1 = left
+## Color in Idle. Give each fighter its own so they can be told apart.
+@export var idle_color: Color = Color(0.25, 0.65, 0.95)
 
 var current_health: int = 1000
 var current_super: int = 0
@@ -34,8 +36,7 @@ var input_buffer: InputBuffer
 var state_machine: StateMachine
 var hurtbox: Hurtbox
 var hitbox: Hitbox
-var _body_visual: ColorRect
-var _facing_indicator: ColorRect
+var figure: StickFigure
 ## Attacker of the last hit, until its pushback has reached a wall or the stun ends.
 var _pushback_attacker: Fighter
 ## Side (-1 or 1) this fighter was on relative to each other fighter, by instance id.
@@ -84,8 +85,8 @@ func _physics_process(delta: float) -> void:
 
 func set_facing(dir: int) -> void:
 	facing_direction = 1 if dir >= 0 else -1
-	if _facing_indicator:
-		_facing_indicator.position.x = 12.0 if facing_direction == 1 else -24.0
+	if figure:
+		figure.scale.x = facing_direction
 
 
 ## Idle and Walk always turn to face the opponent; a jump turns once it has crossed
@@ -129,9 +130,6 @@ func set_crouching(value: bool) -> void:
 	is_crouching = value
 	var size := data.crouching_hurtbox_size if value else data.standing_hurtbox_size
 	hurtbox.set_dimensions(size)
-	_body_visual.size = size
-	_body_visual.position = Vector2(-size.x * 0.5, -size.y)
-	_facing_indicator.position.y = -size.y + 14.0
 
 
 func wants_to_jump() -> bool:
@@ -169,8 +167,22 @@ func return_to_neutral() -> void:
 
 
 func set_body_color(color: Color) -> void:
-	if _body_visual:
-		_body_visual.color = color
+	if figure:
+		figure.color = color
+
+
+## Shows a StickFigure pose by name (see StickFigure.POSES).
+func set_pose(pose_name: StringName) -> void:
+	if figure:
+		figure.pose = pose_name
+
+
+## The move's own pose, else one by button: punch, kick or special (air_ for air moves).
+static func pose_for_move(move: MoveData) -> StringName:
+	if move.pose != &"":
+		return move.pose
+	var base: String = ["punch", "kick", "special"][move.button]
+	return StringName(("air_" if move.is_air_move else "") + base)
 
 
 func try_consume_buffered_attack(active_move: MoveData = null, airborne: bool = false) -> bool:
@@ -203,21 +215,10 @@ func try_consume_buffered_attack(active_move: MoveData = null, airborne: bool = 
 
 
 func _setup_visuals() -> void:
-	_body_visual = ColorRect.new()
-	_body_visual.size = data.standing_hurtbox_size
-	_body_visual.position = Vector2(
-		-data.standing_hurtbox_size.x * 0.5, -data.standing_hurtbox_size.y
-	)
-	_body_visual.color = Color(0.25, 0.65, 0.95)
-	add_child(_body_visual)
-
-	_facing_indicator = ColorRect.new()
-	_facing_indicator.size = Vector2(12.0, 12.0)
-	_facing_indicator.position = Vector2(
-		12.0 if facing_direction == 1 else -24.0, -data.standing_hurtbox_size.y + 14.0
-	)
-	_facing_indicator.color = Color.WHITE
-	add_child(_facing_indicator)
+	figure = StickFigure.new()
+	figure.color = idle_color
+	figure.scale.x = facing_direction
+	add_child(figure)
 
 	# World collision (floor and walls). Fighters are kept apart by get_pushbox_rect()
 	var pushbox := CollisionShape2D.new()

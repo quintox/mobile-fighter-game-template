@@ -8,6 +8,7 @@ func enter(_msg: Dictionary = {}) -> void:
 	if fighter:
 		fighter.set_crouching(false)
 		fighter.set_body_color(Color(0.2, 0.8, 0.7))
+		fighter.set_pose(&"walk")
 
 
 func physics_update(delta: float) -> void:

@@ -5,6 +5,8 @@ extends Node2D
 ## Fighters turn to face each other on their own (Fighter.can_turn_around()).
 
 const FIGHTER_DATA: FighterData = preload("res://fighters/dummy_striker/dummy_striker.tres")
+## Near-white Idle for P2, so the two fighters can be told apart.
+const P2_IDLE_COLOR: Color = Color(0.92, 0.92, 0.92)
 const FLOOR_Y: float = 540.0
 ## Inner wall edges. A fighter's center stops half a body width (24 px) inside them.
 const LEFT_WALL_X: float = 56.0
@@ -30,6 +32,7 @@ func _ready() -> void:
 	p2 = Fighter.new()
 	p2.name = "TrainingDummy"
 	p2.data = FIGHTER_DATA
+	p2.idle_color = P2_IDLE_COLOR
 	p2.is_ai_controlled = true
 	p2.player_prefix = "p2_"
 	p2.position = Vector2(860.0, FLOOR_Y)

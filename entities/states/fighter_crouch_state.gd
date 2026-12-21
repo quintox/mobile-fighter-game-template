@@ -11,6 +11,7 @@ func enter(_msg: Dictionary = {}) -> void:
 		fighter.velocity.x = 0.0
 		fighter.set_crouching(true)
 		fighter.set_body_color(Color(0.35, 0.5, 0.95))
+		fighter.set_pose(&"crouch")
 
 
 func physics_update(delta: float) -> void:
