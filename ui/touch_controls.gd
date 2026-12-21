@@ -3,67 +3,46 @@ extends CanvasLayer
 
 ## Procedural on-screen touch controls for mobile testing (thumbstick + P, K, SP).
 
+const BUTTON_RADIUS := 52.0
+## Center of the button triangle, measured from the bottom-right corner.
+const CLUSTER_MARGIN := Vector2(200.0, 185.0)
+## Offsets from the cluster center: SP at the top, P bottom-left, K bottom-right.
+const SP_OFFSET := Vector2(0.0, -62.0)
+const P_OFFSET := Vector2(-66.0, 52.0)
+const K_OFFSET := Vector2(66.0, 52.0)
+
 var thumbstick: VirtualThumbstick
+var punch_button: VirtualButton
+var kick_button: VirtualButton
+var special_button: VirtualButton
 
 
 func _ready() -> void:
 	layer = 10
 	var view_size := get_viewport().get_visible_rect().size
-	var w := view_size.x
-	var h := view_size.y
+	var center := view_size - CLUSTER_MARGIN
 
-	# Left-side virtual thumbstick anchored to bottom-left
+	# Right-side 3-button cluster in a triangle
+	punch_button = _create_button("P", "p1_punch", center + P_OFFSET, Color(0.2, 0.55, 0.9))
+	kick_button = _create_button("K", "p1_kick", center + K_OFFSET, Color(0.2, 0.75, 0.45))
+	special_button = _create_button("SP", "p1_special", center + SP_OFFSET, Color(0.9, 0.3, 0.25))
+
+	# Floating thumbstick: hidden until the left half is touched, then centered on the touch.
+	# Added last so it gets touches first and its finger never presses a button.
 	thumbstick = VirtualThumbstick.new()
 	thumbstick.action_prefix = "p1_"
-	thumbstick.position = Vector2(60.0 + thumbstick.radius, h - 60.0 - thumbstick.radius)
+	thumbstick.floating = true
 	add_child(thumbstick)
 
-	# Right-side 3-button arcade cluster anchored to bottom-right
-	_create_touch_button(
-		"P",
-		"p1_punch",
-		Vector2(w - 370.0, h - 160.0),
-		Vector2(105.0, 105.0),
-		Color(0.2, 0.55, 0.9, 0.75)
-	)
-	_create_touch_button(
-		"K",
-		"p1_kick",
-		Vector2(w - 250.0, h - 205.0),
-		Vector2(105.0, 105.0),
-		Color(0.2, 0.75, 0.45, 0.75)
-	)
-	_create_touch_button(
-		"SP",
-		"p1_special",
-		Vector2(w - 135.0, h - 255.0),
-		Vector2(105.0, 105.0),
-		Color(0.9, 0.3, 0.25, 0.8)
-	)
 
-
-func _create_touch_button(
-	label_text: String, action_name: String, pos: Vector2, btn_size: Vector2, tint: Color
-) -> void:
-	var btn := TouchScreenButton.new()
-	btn.position = pos
+func _create_button(
+	label_text: String, action_name: String, pos: Vector2, pressed_color: Color
+) -> VirtualButton:
+	var btn := VirtualButton.new()
+	btn.label = label_text
 	btn.action = action_name
-	btn.passby_press = true
-
-	var img := Image.create(int(btn_size.x), int(btn_size.y), false, Image.FORMAT_RGBA8)
-	img.fill(tint)
-	btn.texture_normal = ImageTexture.create_from_image(img)
-
-	var shape := RectangleShape2D.new()
-	shape.size = btn_size
-	btn.shape = shape
-
-	var lbl := Label.new()
-	lbl.text = label_text
-	lbl.size = btn_size
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lbl.add_theme_font_size_override("font_size", 24)
-	btn.add_child(lbl)
-
+	btn.radius = BUTTON_RADIUS
+	btn.pressed_color = pressed_color
+	btn.position = pos
 	add_child(btn)
+	return btn
